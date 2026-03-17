@@ -23,6 +23,12 @@
                     {{ session('error') }}
                 </div>
         @endif
+
+        @if (session('message'))
+                <div class="alert alert-success  fade show" role="alert">
+                    {{ session('message') }}
+                </div>
+        @endif
                             <form action="{{ route('user-login') }}" method="POST" enctype="multipart/form-data">
                                 @csrf
                                 <div class="row g-4">
@@ -42,13 +48,14 @@
                                     <div class="col-12 mt-8">
                                         <button type="submit" class="btn btn-primary w-full mb-4">Sign In<i
                                                 class="bi bi-box-arrow-in-right ms-1 fs-16"></i></button>
+
                                     </div>
                                 </div>
-
 
                                 </p>
                             </form>
                             <div class="text-center">
+                                <a href="/register">New User Register</a>
                             </div>
                         </div>
                     </div>

@@ -2,438 +2,314 @@
 
 namespace App\Http\Controllers;
 
-use App\DataTables\StudentOnlineRegistrationDataTable;
+use App\Http\Requests\ApplicationRequest;
+use App\Models\Course;
+use App\Models\CourseCategory;
+use App\Models\StudentApplication;
+use App\Models\StudentPaymentHistory;
 use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
-
-use App\Models\Application;
-use App\Models\ApplicantContact;
-use App\Models\ApplicantPersonal;
-use App\Models\ApplicantEducation;
-use App\Models\ApplicantMark;
-use App\Models\ApplicantDeclaration;
-use App\Models\ApplicantDocument;
-
-use App\Http\Requests\StoreContactRequest;
-use App\Http\Requests\StorePersonalRequest;
-use App\Http\Requests\StoreEducationRequest;
-use App\Http\Requests\StoreDeclarationRequest;
-use App\Http\Requests\StoreDocumentsRequest;
-
-use App\Mail\ApplicationSubmittedApplicant;
-use App\Mail\ApplicationSubmittedAdmin;
 
 class StudentController extends Controller
 {
-    // public function studentRegistration()
-    // {
-    //     return view('pages.students.online-student-registration-form');
-    // }
+    // Document field names for upload handling
+    private const DOC_FIELDS = [
+        'doc_passport_photo',
+        'doc_tenth_marksheet',
+        'doc_twelfth_marksheet',
+        'doc_degree_certificate',
+        'doc_tc_migration',
+        'doc_community_certificate',
+        'doc_birth_certificate',
+        'doc_medical_fitness',
+    ];
 
-    public function studentRegistration()
+    // ─── Index ────────────────────────────────────────────────────────────────
+    public function index(Request $request)
     {
-        $applications = Application::with('contact', 'personal')
-            ->latest()
-            ->paginate(20);
+        $query = StudentApplication::query();
 
-        return view('pages.students.online-student-registration-form', compact('applications'));
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('first_name', 'like', "%{$s}%")
+                  ->orWhere('last_name', 'like', "%{$s}%")
+                  ->orWhere('email', 'like', "%{$s}%")
+                  ->orWhere('application_number', 'like', "%{$s}%")
+                  ->orWhere('phone_number', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('course_id')) {
+            $query->where('course_id', $request->course_id);
+        }
+
+        $applications = $query->latest()->paginate(15)->withQueryString();
+
+        $stats = [
+            'total'       => StudentApplication::count(),
+            'submitted'   => StudentApplication::where('status', 'submitted')->count(),
+            'approved'    => StudentApplication::where('status', 'approved')->count(),
+            'under_review'=> StudentApplication::where('status', 'under_review')->count(),
+            'rejected'    => StudentApplication::where('status', 'rejected')->count(),
+        ];
+
+        return view('applications.index', compact('applications', 'stats'));
     }
 
-    public function show(Application $application)
+    // ─── Create / Multi-step form ─────────────────────────────────────────────
+    public function create()
     {
-        $application->load([
-            'contact', 'personal', 'education',
-            'marks', 'declaration', 'documents', 'medical',
-        ]);
-
-        return view('pages.students.show', compact('application'));
+        $courses = Course::all();   // adjust if needed
+        // $batches = Batch::all();
+        return view('applications.create', compact('courses'));
     }
 
-    private function generateReferenceNo(): string
+    // ─── Store ────────────────────────────────────────────────────────────────
+    public function store(Request $request)
     {
-        do {
-            $ref = 'JAMS-' . strtoupper(Str::random(8));
-        } while (Application::where('reference_no', $ref)->exists());
+        // Validate the currently submitted step
+        $step = (int) $request->input('current_step', 1);
 
-        return $ref;
+        $formRequest = new ApplicationRequest();
+        $formRequest->setContainer(app())->setRedirector(app('redirect'));
+        $formRequest->initialize(
+            $request->query->all(),
+            $request->request->all(),
+            [], [], $request->files->all(), $request->server->all()
+        );
+
+        $validated = $this->validateStep($request, $step);
+
+        // Handle file uploads
+        $data = array_merge($request->except(array_merge(['_token', '_method', 'current_step'], self::DOC_FIELDS)), $validated);
+
+        foreach (self::DOC_FIELDS as $field) {
+            if ($request->hasFile($field)) {
+                $data[$field] = $request->file($field)->store('applications/docs', 'public');
+            }
+        }
+
+        // Convert checkboxes to boolean
+        $data['is_indian_citizen'] = $request->boolean('is_indian_citizen');
+        $data['has_indos_number']  = $request->boolean('has_indos_number');
+        $data['has_passed_12th']   = $request->boolean('has_passed_12th');
+        $data['student_declaration'] = $request->boolean('student_declaration');
+        $data['parent_declaration']  = $request->boolean('parent_declaration');
+
+        $data['status'] = ($step >= 7) ? 'submitted' : 'draft';
+
+        $application = StudentApplication::create($data);
+
+        if ($step >= 7) {
+            return redirect()->route('applications.show', $application)
+                ->with('success', "Application submitted successfully! Your application number is {$application->application_number}");
+        }
+
+        return redirect()->route('applications.edit', [$application, 'step' => $step + 1])
+            ->with('success', "Step {$step} saved. Please continue.");
     }
 
-    private function findApplication(int $id): Application
+    // ─── Show ─────────────────────────────────────────────────────────────────
+    public function show(StudentApplication $application)
     {
-        return Application::findOrFail($id);
+        return view('applications.show', compact('application'));
     }
 
-    private function serverError(): JsonResponse
+    // ─── Edit ─────────────────────────────────────────────────────────────────
+    public function edit(StudentApplication $application, Request $request)
     {
-        return response()->json([
-            'success' => false,
-            'message' => 'Server error. Please try again.',
-        ], 500);
+        $step    = (int) $request->query('step', 1);
+        $courses = \App\Models\Course::all();
+        // $batches = \App\Models\Batch::all();
+
+        return view('applications.edit', compact('application', 'step', 'courses'));
     }
 
-    public function updateStatus(Request $request, Application $application): JsonResponse
+    // ─── Update ───────────────────────────────────────────────────────────────
+    public function update(Request $request, StudentApplication $application)
     {
-        $request->validate([
-            'status' => ['required', 'in:under_review,approved,rejected'],
-        ]);
+        $step = (int) $request->input('current_step', 1);
 
-        $application->update(['status' => $request->input('status')]);
+        $validated = $this->validateStep($request, $step);
 
-        return response()->json(['success' => true, 'status' => $application->status]);
+        $data = array_merge($request->except(array_merge(['_token', '_method', 'current_step'], self::DOC_FIELDS)), $validated);
+
+        // Handle file uploads (delete old → store new)
+        foreach (self::DOC_FIELDS as $field) {
+            if ($request->hasFile($field)) {
+                if ($application->{$field}) {
+                    Storage::disk('public')->delete($application->{$field});
+                }
+                $data[$field] = $request->file($field)->store('applications/docs', 'public');
+            } else {
+                unset($data[$field]);
+            }
+        }
+
+        // Booleans
+        if ($request->has('is_indian_citizen'))  $data['is_indian_citizen']  = $request->boolean('is_indian_citizen');
+        if ($request->has('has_indos_number'))   $data['has_indos_number']   = $request->boolean('has_indos_number');
+        if ($request->has('has_passed_12th'))    $data['has_passed_12th']    = $request->boolean('has_passed_12th');
+        if ($request->has('student_declaration'))$data['student_declaration']= $request->boolean('student_declaration');
+        if ($request->has('parent_declaration')) $data['parent_declaration'] = $request->boolean('parent_declaration');
+
+        // Auto-submit on final step
+        if ($step >= 7 && $application->status === 'draft') {
+            $data['status'] = 'submitted';
+        }
+
+        $application->update($data);
+
+        if ($step >= 7) {
+            return redirect()->route('applications.show', $application)
+                ->with('success', 'Application submitted successfully!');
+        }
+
+        return redirect()->route('applications.edit', [$application, 'step' => $step + 1])
+            ->with('success', "Step {$step} saved.");
     }
 
-    public function destroy(Application $application): JsonResponse
+    // ─── Destroy ──────────────────────────────────────────────────────────────
+    public function destroy(StudentApplication $application)
     {
+        // Delete uploaded files
+        foreach (self::DOC_FIELDS as $field) {
+            if ($application->{$field}) {
+                Storage::disk('public')->delete($application->{$field});
+            }
+        }
+
         $application->delete();
-        return response()->json(['success' => true]);
+
+        return redirect()->route('applications.index')
+            ->with('success', 'Application deleted successfully.');
     }
 
-     public function storeContact(StoreContactRequest $request): JsonResponse
-    {
-        try {
-            DB::beginTransaction();
-
-            // Handle passport photo upload
-            $photoPath = null;
-            if ($request->hasFile('passport_photo')) {
-                $photoPath = $request->file('passport_photo')
-                    ->store('applications/photos', 'public');
-            }
-
-            // Create master Application record
-            $application = Application::create([
-                'reference_no'        => $this->generateReferenceNo(),
-                'status'              => 'draft',
-                'course_bsc_nautical' => $request->boolean('course_bsc_nautical'),
-                'course_gp_rating'    => $request->boolean('course_gp_rating'),
-                'course_other'        => $request->boolean('course_other'),
-                'course_other_name'   => $request->input('course_other_name'),
-                'referral_source'     => $request->input('referral_source'),
-                'passport_photo'      => $photoPath,
-            ]);
-
-            // Save contact details
-            ApplicantContact::create([
-                'application_id' => $application->id,
-                'full_name'      => $request->input('full_name'),
-                'address'        => $request->input('address'),
-                'pincode'        => $request->input('pincode'),
-                'phone'          => $request->input('phone'),
-                'mobile'         => $request->input('mobile'),
-                'email'          => $request->input('email'),
-            ]);
-
-            DB::commit();
-
-            return response()->json([
-                'success'        => true,
-                'application_id' => $application->id,
-                'message'        => 'Contact details saved.',
-            ]);
-
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            Log::error('JAMS storeContact error: ' . $e->getMessage());
-            return $this->serverError();
-        }
-    }
-
-    public function storePersonal(StorePersonalRequest $request): JsonResponse
-    {
-        try {
-            $application = $this->findApplication($request->input('application_id'));
-
-            // Calculate age from DOB
-            $dob      = \Carbon\Carbon::parse($request->input('date_of_birth'));
-            $ageRef   = \Carbon\Carbon::createFromDate(now()->year, 7, 1);
-            $ageDiff  = $dob->diff($ageRef);
-
-            ApplicantPersonal::updateOrCreate(
-                ['application_id' => $application->id],
-                [
-                    'full_name'                => $request->input('full_name'),
-                    'date_of_birth'            => $request->input('date_of_birth'),
-                    'age_years'                => $ageDiff->y,
-                    'age_months'               => $ageDiff->m,
-                    'age_days'                 => $ageDiff->d,
-                    'gender'                   => $request->input('gender'),
-                    'blood_group'              => $request->input('blood_group'),
-                    'mother_tongue'            => $request->input('mother_tongue'),
-                    'place_of_birth'           => $request->input('place_of_birth'),
-                    'religion'                 => $request->input('religion'),
-                    'community'                => $request->input('community'),
-                    'caste'                    => $request->input('caste'),
-                    'father_guardian_name'     => $request->input('father_guardian_name'),
-                    'father_occupation'        => $request->input('father_occupation'),
-                    'mother_name'              => $request->input('mother_name'),
-                    'mother_occupation'        => $request->input('mother_occupation'),
-                    'is_indian_citizen'        => $request->boolean('is_indian_citizen'),
-                    'family_income_per_annum'  => $request->input('family_income_per_annum'),
-                    'permanent_address'        => $request->input('permanent_address'),
-                    'pin_code'                 => $request->input('pin_code'),
-                    'phone'                    => $request->input('phone'),
-                    'father_mobile'            => $request->input('father_mobile'),
-                    'mother_mobile'            => $request->input('mother_mobile'),
-                    'home_mobile'              => $request->input('home_mobile'),
-                    'candidate_mobile'         => $request->input('candidate_mobile'),
-                    'candidate_email'          => $request->input('candidate_email'),
-                ]
-            );
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Personal details saved.',
-            ]);
-
-        } catch (\Throwable $e) {
-            Log::error('JAMS storePersonal error: ' . $e->getMessage());
-            return $this->serverError();
-        }
-    }
-
-    public function storeEducation(StoreEducationRequest $request): JsonResponse
-    {
-        try {
-            $application = $this->findApplication($request->input('application_id'));
-
-            // Upsert education header
-            ApplicantEducation::updateOrCreate(
-                ['application_id' => $application->id],
-                [
-                    'education_qualification' => $request->input('education_qualification'),
-                    'school_college_name'     => $request->input('school_college_name'),
-                    'board_university_name'   => $request->input('board_university_name'),
-                ]
-            );
-
-            // Upsert marks rows
-            $levels = ['10th', '12th', 'iti_ncvt', 'degree'];
-
-            foreach ($levels as $level) {
-                $key = str_replace(['/', ' '], '_', $level); // safe key prefix
-
-                $english = $request->input("marks.{$level}.english_percentage");
-                $total   = $request->input("marks.{$level}.total_percentage");
-                $ems     = $request->input("marks.{$level}.ems_percentage");
-                $pcm     = $request->input("marks.{$level}.pcm_percentage");
-
-                // Only persist if at least one mark value is provided
-                if (!is_null($english) || !is_null($total) || !is_null($ems) || !is_null($pcm)) {
-                    ApplicantMark::updateOrCreate(
-                        [
-                            'application_id'     => $application->id,
-                            'qualification_level' => $level,
-                        ],
-                        [
-                            'english_percentage' => $english,
-                            'total_percentage'   => $total,
-                            'ems_percentage'     => $ems,
-                            'pcm_percentage'     => $pcm,
-                        ]
-                    );
-                }
-            }
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Education details saved.',
-            ]);
-
-        } catch (\Throwable $e) {
-            Log::error('JAMS storeEducation error: ' . $e->getMessage());
-            return $this->serverError();
-        }
-    }
-
-    public function storeDeclaration(StoreDeclarationRequest $request): JsonResponse
-    {
-        try {
-            $application = $this->findApplication($request->input('application_id'));
-
-            ApplicantDeclaration::updateOrCreate(
-                ['application_id' => $application->id],
-                [
-                    'declaration_date'  => $request->input('declaration_date'),
-                    'declaration_place' => $request->input('declaration_place'),
-                    'agreed_to_terms'   => $request->boolean('agreed_to_terms'),
-                    'agreed_at'         => now(),
-                ]
-            );
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Declaration saved.',
-            ]);
-
-        } catch (\Throwable $e) {
-            Log::error('JAMS storeDeclaration error: ' . $e->getMessage());
-            return $this->serverError();
-        }
-    }
-
-     public function storeDocuments(StoreDocumentsRequest $request): JsonResponse
-    {
-        try {
-            $application = $this->findApplication($request->input('application_id'));
-
-            $documentTypes = [
-                '10th_marksheet',
-                '12th_marksheet',
-                'transfer_certificate',
-                'passport',
-                'community_certificate',
-                'birth_certificate',
-                'medical_fitness_certificate',
-                'passport_size_photo',
-                'diploma_marksheet',
-                'degree_marksheet',
-                'provisional_degree_certificate',
-                'stamp_size_photo',
-            ];
-
-            foreach ($documentTypes as $type) {
-                $fileKey = 'doc_' . $type; // e.g. doc_10th_marksheet
-                if ($request->hasFile($fileKey)) {
-                    $file = $request->file($fileKey);
-
-                    // Store in private storage
-                    $path = $file->store(
-                        "applications/{$application->id}/documents",
-                        'public'
-                    );
-
-                    // Remove old record for this type if re-uploaded
-                    ApplicantDocument::where('application_id', $application->id)
-                        ->where('document_type', $type)
-                        ->delete();
-
-                    ApplicantDocument::create([
-                        'application_id' => $application->id,
-                        'document_type'  => $type,
-                        'document_name'  => $file->getClientOriginalName(),
-                        'file_path'      => $path,
-                        'file_type'      => $file->getClientOriginalExtension(),
-                        'file_size'      => $file->getSize(),
-                        'is_original'    => false,
-                        'is_attested'    => false,
-                    ]);
-                }
-            }
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Documents uploaded.',
-            ]);
-
-        } catch (\Throwable $e) {
-            Log::error('JAMS storeDocuments error: ' . $e->getMessage());
-            return $this->serverError();
-        }
-    }
-
-    public function submit(Request $request): JsonResponse
+    // ─── Update Status (Admin action) ─────────────────────────────────────────
+    public function updateStatus(Request $request, StudentApplication $application)
     {
         $request->validate([
-            'application_id' => ['required', 'integer', 'exists:applications,id'],
+            'status' => 'required|in:draft,submitted,under_review,approved,rejected',
         ]);
 
-        try {
-            $application = Application::with([
-                'contact',
-                'personal',
-                'education',
-                'marks',
-                'declaration',
-                'documents',
-            ])->findOrFail($request->input('application_id'));
+        $application->update(['status' => $request->status]);
 
-            // Guard: already submitted
-            if ($application->status === 'submitted') {
-                return response()->json([
-                    'success'      => true,
-                    'reference_no' => $application->reference_no,
-                    'message'      => 'Already submitted.',
-                ]);
-            }
-
-            // Ensure required documents are uploaded
-            $requiredDocs = [
-                '10th_marksheet',
-                '12th_marksheet',
-                'transfer_certificate',
-                'passport',
-                'community_certificate',
-                'birth_certificate',
-                'medical_fitness_certificate',
-                'passport_size_photo',
-            ];
-
-            $uploadedTypes = $application->documents->pluck('document_type')->toArray();
-            $missing = array_diff($requiredDocs, $uploadedTypes);
-
-            if (!empty($missing)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Missing required documents: ' . implode(', ', $missing),
-                    'missing_documents' => $missing,
-                ], 422);
-            }
-
-            DB::beginTransaction();
-
-            // Mark as submitted
-            $application->update(['status' => 'submitted']);
-
-            // ── Send Emails ──────────────────────────────────────────────────
-
-            $applicantEmail = $application->contact->email
-                ?? $application->personal->candidate_email
-                ?? null;
-
-            // 1. Confirmation mail to applicant
-            if ($applicantEmail) {
-                Mail::to($applicantEmail)
-                    ->send(new ApplicationSubmittedApplicant($application));
-            }
-
-            // 2. Notification mail to admin/college
-            $adminEmail = config('jams.admin_email', 'kesavaraj@saitechnosolutions.net');
-            Mail::to($adminEmail)
-                ->send(new ApplicationSubmittedAdmin($application));
-
-            DB::commit();
-
-            return response()->json([
-                'success'      => true,
-                'reference_no' => $application->reference_no,
-                'message'      => 'Application submitted successfully!',
-            ]);
-
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            Log::error('JAMS submit error: ' . $e->getMessage());
-            return $this->serverError();
-        }
+        return back()->with('success', "Application status updated to '{$request->status}'.");
     }
 
-    public function success(string $referenceNo)
+    // ─── Step Validation Helper ───────────────────────────────────────────────
+    private function validateStep(Request $request, int $step): array
     {
-        $application = Application::where('reference_no', $referenceNo)
-            ->with('contact', 'personal')
-            ->firstOrFail();
+        $rules = match ($step) {
+            1 => [
+                'course_id'      => 'required|integer',
+                'batch_id'       => 'required|integer',
+                'admission_fees' => 'required|numeric|min:0',
+                'duration'       => 'required|string|max:100',
+            ],
+            2 => [
+                'first_name'      => 'required|string|max:100',
+                'last_name'       => 'required|string|max:100',
+                'date_of_birth'   => 'required|date|before:today',
+                'gender'          => 'required|in:male,female,other',
+                'region'          => 'nullable|string|max:100',
+                'place_of_birth'  => 'nullable|string|max:100',
+                'community'       => 'nullable|string|max:100',
+                'caste'           => 'nullable|string|max:100',
+                'whatsapp_number' => 'required|string|max:15',
+                'phone_number'    => 'nullable|string|max:15',
+                'email'           => 'required|email|max:180',
+                'is_indian_citizen'  => 'required',
+                'aadhar_number'   => 'nullable|string|max:12',
+                'passport_number' => 'nullable|string|max:20',
+                'has_indos_number'=> 'required',
+            ],
+            3 => [
+                'father_first_name' => 'required|string|max:100',
+                'father_mobile'     => 'required|string|max:15',
+                'mother_name'       => 'nullable|string|max:100',
+                'mother_mobile'     => 'nullable|string|max:15',
+                'annual_income'     => 'nullable|numeric|min:0',
+                'present_address'   => 'required|string|max:500',
+                'referred_through'  => 'nullable|string|max:200',
+            ],
+            4 => [
+                'tenth_school_name'     => 'required|string|max:200',
+                'tenth_board'           => 'required|string|max:100',
+                'tenth_year_of_passing' => 'required|digits:4|integer|min:1990|max:' . date('Y'),
+                'tenth_total_mark'      => 'required|numeric|min:0',
+                'tenth_obtained_mark'   => 'required|numeric|min:0',
+                'tenth_percentage'      => 'required|numeric|min:0|max:100',
+                'tenth_english_total'   => 'required|numeric|min:0',
+                'tenth_english_obtained'=> 'required|numeric|min:0',
+                'tenth_english_percentage' => 'required|numeric|min:0|max:100',
+                'has_passed_12th'       => 'required',
+            ],
+            5 => [
+                'diploma_qualification'   => 'nullable|string|max:100',
+                'diploma_institution'     => 'nullable|string|max:200',
+                'diploma_board'           => 'nullable|string|max:100',
+                'diploma_year_of_passing' => 'nullable|digits:4|integer|min:1990|max:' . date('Y'),
+                'diploma_percentage'      => 'nullable|numeric|min:0|max:100',
+                'college_qualification'   => 'nullable|string|max:100',
+                'college_institution'     => 'nullable|string|max:200',
+                'college_course_name'     => 'nullable|string|max:200',
+            ],
+            6 => [
+                'doc_passport_photo'  => 'required|file|mimes:jpeg,jpg,png|max:2048',
+                'doc_tenth_marksheet' => 'required|file|mimes:jpeg,jpg,png,pdf|max:2048',
+            ],
+            7 => [
+                'student_declaration' => 'required|accepted',
+                'parent_declaration'  => 'required|accepted',
+            ],
+            default => [],
+        };
 
-        return view('application.success', compact('application'));
+        return $request->validate($rules);
     }
 
-    public function onlineRegisteredStudents(StudentOnlineRegistrationDataTable $dataTable)
+    public function studentCourses()
     {
 
-        return $dataTable->render('pages.students.online-registered-student-details');
-        // return view('pages.students.online-registered-student-details');
+        $courseCategory = CourseCategory::with('course')->get();
+        // $courses = Course::get();
+
+        return view('pages.courses.student-courses', compact('courseCategory'));
+    }
+
+     public function storePayment(Request $request)
+    {
+
+     $filePath = null;
+
+    if ($request->hasFile('document_attachment')) {
+
+        $file = $request->file('document_attachment');
+
+        // create unique file name
+        $filename = time().'_'.$file->getClientOriginalName();
+
+        // store file
+        $filePath = $file->storeAs('payment_documents', $filename, 'public');
+    }
+
+        $payment = new StudentPaymentHistory();
+        $payment->payment_date = $request->payment_date;
+        $payment->student_application_id = $request->application_id;
+        $payment->paid_amount = $request->paid_amount;
+        $payment->paid_date = date("Y-m-d");
+        $payment->document_path = $filePath;
+        $payment->save();
+
+        return redirect('application/'.$request->application_id)
+            ->with('success', 'Payment Saved Successfully');
+
     }
 }

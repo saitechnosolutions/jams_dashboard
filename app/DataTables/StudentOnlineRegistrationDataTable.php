@@ -30,7 +30,11 @@ class StudentOnlineRegistrationDataTable extends DataTable
     $refNo = $query->application?->reference_no;
     $id = $query->application?->id;
 
-    return '<a href="/admin/'.$id.'">'.$refNo.'</a>';
+    return '<a href="/admin/applications/'.$id.'">'.$refNo.'</a>';
+})
+
+->addColumn('status', function($query){
+    return $query->application?->status;
 })
             ->rawColumns(['application_id'])
             ->setRowId('id');
@@ -75,6 +79,7 @@ class StudentOnlineRegistrationDataTable extends DataTable
             Column::make('candidate_mobile')->title('Mobile No'),
             Column::make('gender')->title('Gender'),
             Column::make('candidate_email')->title('E-mail'),
+            Column::make('status')->title('Status'),
         ];
     }
 

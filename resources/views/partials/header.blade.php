@@ -5,9 +5,9 @@
             <div class="me-auto">
                 <div class="d-inline-flex align-items-center gap-5">
                     <a href="index" class="fs-18 fw-semibold">
-                        <img height="30" class="header-sidebar-logo-default d-none" alt="Logo" src="assets/images/logo-dark.png">
-                        <img height="30" class="header-sidebar-logo-light d-none" alt="Logo" src="assets/images/logo-light.png">
-                        <img height="30" class="header-sidebar-logo-small d-none" alt="Logo" src="assets/images/logo-md.png">
+                        <img height="30" class="header-sidebar-logo-default d-none" alt="Logo" src="/assets/images/logo-dark.png">
+                        <img height="30" class="header-sidebar-logo-light d-none" alt="Logo" src="/assets/images/logo-light.png">
+                        <img height="30" class="header-sidebar-logo-small d-none" alt="Logo" src="/assets/images/logo-md.png">
                         <img height="30" class="header-sidebar-logo-small-light d-none" alt="Logo" src="../assets/images/logo-md-light.png">
                     </a>
                     <button type="button" class="vertical-toggle btn btn-light-light text-muted icon-btn fs-5 rounded-pill" id="toggleSidebar">
@@ -21,12 +21,21 @@
             </div>
             <div class="flex-shrink-0 d-flex align-items-center gap-1">
 
+                <div class="dropdown">
+  <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Dropdown button
+  </button>
+  <ul class="dropdown-menu">
+    <li><a class="dropdown-item" href="#">Action</a></li>
+    <li><a class="dropdown-item" href="#">Another action</a></li>
+    <li><a class="dropdown-item" href="#">Something else here</a></li>
+  </ul>
+</div>
 
-
-                <div class="dropdown pe-dropdown-mega d-none d-md-block">
+                {{--  <div class="dropdown pe-dropdown-mega d-none d-md-block">
                     <button class="header-profile-btn btn gap-1 text-start" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <span class="header-btn btn position-relative">
-                            <img src="assets/images/avatar/avatar-10.jpg" alt="Avatar Image" class="img-fluid rounded-circle">
+                            <img src="/assets/images/avatar/avatar-10.jpg" alt="Avatar Image" class="img-fluid rounded-circle">
                             <span class="position-absolute translate-middle badge border border-light rounded-circle bg-success"><span class="visually-hidden">unread messages</span></span>
                         </span>
                         <div class="d-none d-lg-block pe-2">
@@ -36,7 +45,7 @@
                     </button>
                     <div class="dropdown-menu dropdown-mega-sm header-dropdown-menu p-3">
                         <div class="border-bottom pb-2 mb-2 d-flex align-items-center gap-2">
-                            <img src="assets/images/avatar/avatar-10.jpg" alt="Avatar Image" class="avatar-md">
+                            <img src="/assets/images/avatar/avatar-10.jpg" alt="Avatar Image" class="avatar-md">
                             <div>
                                 <a href="javascript:void(0)">
                                     <h6 class="mb-0 lh-base">{{ Auth::user()->name }}</h6>
@@ -50,7 +59,7 @@
                             <li><a class="dropdown-item"  href="{{ route('logout') }}"><i class="bi bi-box-arrow-right me-1"></i> Sign Out</a></li>
                         </ul>
                     </div>
-                </div>
+                </div>  --}}
             </div>
         </div>
     </div>
