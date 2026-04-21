@@ -20,7 +20,7 @@ class UserRequest extends FormRequest
             'date_of_birth' => 'nullable|date|before:today',
             'password'      => $isEdit
                                 ? 'nullable|string|min:8|confirmed'
-                                : 'required|string|min:8|confirmed',
+                                : 'nullable|string|min:8|confirmed',
             'role'          => 'nullable|string|exists:roles,name',
         ];
     }

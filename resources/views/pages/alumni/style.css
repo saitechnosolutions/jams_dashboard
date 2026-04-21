@@ -1,0 +1,488 @@
+<style>
+/* ============================================================
+   alumni.css
+   Shared stylesheet for the Alumni CRUD module.
+   Place in:  public/css/alumni.css
+   Link via:  <link rel="stylesheet" href="{{ asset('css/alumni.css') }}">
+   ============================================================ */
+
+/* ── Design tokens ─────────────────────────────────────────── */
+:root {
+    --al-bg:            #f4f6fb;
+    --al-surface:       #ffffff;
+    --al-border:        #e8eaf0;
+    --al-accent:        #4f46e5;
+    --al-accent-soft:   #eef2ff;
+    --al-accent-dark:   #3730a3;
+    --al-text:          #1e1f26;
+    --al-muted:         #6b7280;
+    --al-danger:        #ef4444;
+    --al-danger-soft:   #fef2f2;
+    --al-danger-border: #fecaca;
+    --al-success:       #22c55e;
+    --al-success-soft:  #f0fdf4;
+    --al-success-border:#bbf7d0;
+    --al-radius:        12px;
+    --al-radius-sm:     8px;
+    --al-shadow:        0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+    --al-font:          'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ── Page shell ─────────────────────────────────────────────── */
+.al-page {
+    padding: 2rem;
+    font-family: var(--al-font);
+    color: var(--al-text);
+}
+.al-page-max {
+    max-width: 800px;
+}
+
+/* ── Page header ────────────────────────────────────────────── */
+.al-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+.al-page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    margin: 0 0 .25rem;
+}
+.al-breadcrumb {
+    font-size: .8rem;
+    color: var(--al-muted);
+    margin: 0;
+}
+.al-breadcrumb a {
+    color: var(--al-accent);
+    text-decoration: none;
+}
+.al-breadcrumb a:hover { text-decoration: underline; }
+
+/* ── Flash / alert messages ─────────────────────────────────── */
+.al-alert {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .85rem 1.1rem;
+    border-radius: var(--al-radius-sm);
+    font-size: .875rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid transparent;
+}
+.al-alert-success {
+    background: var(--al-success-soft);
+    color: #166534;
+    border-color: var(--al-success-border);
+}
+.al-alert-danger {
+    background: var(--al-danger-soft);
+    color: #991b1b;
+    border-color: var(--al-danger-border);
+}
+
+/* ── Buttons ────────────────────────────────────────────────── */
+.al-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .875rem;
+    font-weight: 600;
+    padding: .6rem 1.25rem;
+    border-radius: var(--al-radius-sm);
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .18s, transform .15s, box-shadow .18s;
+    white-space: nowrap;
+    line-height: 1;
+}
+.al-btn:focus-visible {
+    outline: 3px solid rgba(79,70,229,.35);
+    outline-offset: 2px;
+}
+.al-btn-primary { background: var(--al-accent); color: #fff; }
+.al-btn-primary:hover {
+    background: var(--al-accent-dark);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(79,70,229,.25);
+}
+.al-btn-secondary {
+    background: var(--al-surface);
+    color: var(--al-text);
+    border: 1px solid var(--al-border);
+}
+.al-btn-secondary:hover { background: var(--al-bg); color: var(--al-text); }
+.al-btn-danger {
+    background: var(--al-danger-soft);
+    color: var(--al-danger);
+    border: 1px solid var(--al-danger-border);
+}
+.al-btn-danger:hover { background: #fee2e2; }
+
+/* Icon-only square button */
+.al-btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: var(--al-radius-sm);
+    border: 1px solid var(--al-border);
+    background: var(--al-surface);
+    color: var(--al-muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all .15s;
+    flex-shrink: 0;
+}
+.al-btn-icon:hover {
+    border-color: var(--al-accent);
+    color: var(--al-accent);
+    background: var(--al-accent-soft);
+}
+.al-btn-icon.danger:hover {
+    border-color: var(--al-danger);
+    color: var(--al-danger);
+    background: var(--al-danger-soft);
+}
+
+/* ── Card ───────────────────────────────────────────────────── */
+.al-card {
+    background: var(--al-surface);
+    border-radius: var(--al-radius);
+    box-shadow: var(--al-shadow);
+    border: 1px solid var(--al-border);
+    overflow: hidden;
+}
+
+/* ── Form card ──────────────────────────────────────────────── */
+.al-form-card {
+    background: var(--al-surface);
+    border-radius: var(--al-radius);
+    box-shadow: var(--al-shadow);
+    border: 1px solid var(--al-border);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+}
+
+/* ── Form groups ────────────────────────────────────────────── */
+.al-form-group { display: flex; flex-direction: column; gap: .45rem; }
+
+.al-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+}
+@media (max-width: 560px) { .al-form-row { grid-template-columns: 1fr; } }
+
+.al-label { font-size: .875rem; font-weight: 600; color: var(--al-text); }
+.al-required { color: var(--al-danger); }
+
+.al-input,
+.al-textarea,
+.al-select {
+    padding: .6rem .9rem;
+    border: 1px solid var(--al-border);
+    border-radius: var(--al-radius-sm);
+    font-size: .875rem;
+    color: var(--al-text);
+    background: var(--al-bg);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    font-family: var(--al-font);
+    width: 100%;
+    box-sizing: border-box;
+}
+.al-input:focus,
+.al-textarea:focus,
+.al-select:focus {
+    border-color: var(--al-accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(79,70,229,.12);
+}
+.al-textarea { resize: vertical; min-height: 110px; line-height: 1.6; }
+.al-select { appearance: none; cursor: pointer; }
+
+.al-select-wrap { position: relative; }
+.al-select-arrow {
+    position: absolute; right: .9rem; top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none; color: var(--al-muted); font-size: .75rem;
+}
+
+.al-input.is-invalid,
+.al-textarea.is-invalid,
+.al-select.is-invalid { border-color: var(--al-danger); }
+
+.al-error { font-size: .8rem; color: var(--al-danger); margin: 0; }
+.al-hint  { font-size: .78rem; color: var(--al-muted); margin: 0; }
+
+/* ── Image upload ───────────────────────────────────────────── */
+.al-upload-area {
+    border: 2px dashed var(--al-border);
+    border-radius: var(--al-radius-sm);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .6rem;
+    background: var(--al-bg);
+    transition: border-color .2s;
+    cursor: pointer;
+}
+.al-upload-area:hover { border-color: var(--al-accent); }
+.al-upload-icon { color: var(--al-muted); opacity: .5; }
+.al-upload-text { font-size: .85rem; color: var(--al-muted); text-align: center; }
+.al-upload-text strong { color: var(--al-accent); }
+
+.al-file-input { display: none; }
+
+.al-preview-wrap {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: .5rem;
+}
+.al-preview-img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: var(--al-radius-sm);
+    border: 2px solid var(--al-border);
+}
+.al-preview-placeholder {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--al-radius-sm);
+    background: var(--al-accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--al-accent);
+    font-size: 1.5rem;
+    font-weight: 700;
+    border: 2px solid var(--al-border);
+    flex-shrink: 0;
+}
+
+/* ── Toggle switch (is_active) ──────────────────────────────── */
+.al-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .9rem 1rem;
+    border: 1px solid var(--al-border);
+    border-radius: var(--al-radius-sm);
+    background: var(--al-bg);
+}
+.al-toggle-info { display: flex; flex-direction: column; gap: .15rem; }
+.al-toggle-title { font-size: .875rem; font-weight: 600; color: var(--al-text); }
+.al-toggle-desc  { font-size: .78rem; color: var(--al-muted); }
+
+.al-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+.al-switch input { opacity: 0; width: 0; height: 0; }
+.al-switch-slider {
+    position: absolute; inset: 0;
+    background: #d1d5db;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .25s;
+}
+.al-switch-slider::before {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    top: 3px; left: 3px;
+    transition: transform .25s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.15);
+}
+.al-switch input:checked + .al-switch-slider { background: var(--al-accent); }
+.al-switch input:checked + .al-switch-slider::before { transform: translateX(20px); }
+
+/* ── Form actions ───────────────────────────────────────────── */
+.al-form-actions {
+    display: flex;
+    gap: .75rem;
+    padding-top: .25rem;
+    flex-wrap: wrap;
+}
+
+/* ── Table ──────────────────────────────────────────────────── */
+.al-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.al-table thead tr { background: var(--al-bg); }
+.al-table th {
+    padding: .85rem 1.1rem;
+    text-align: left;
+    font-size: .73rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--al-muted);
+    border-bottom: 1px solid var(--al-border);
+    white-space: nowrap;
+}
+.al-table td {
+    padding: .95rem 1.1rem;
+    border-bottom: 1px solid var(--al-border);
+    vertical-align: middle;
+}
+.al-table tbody tr:last-child td { border-bottom: none; }
+.al-table tbody tr:hover { background: #fafbff; }
+
+/* ── Alumni cell ────────────────────────────────────────────── */
+.al-person-cell { display: flex; align-items: center; gap: .85rem; }
+.al-avatar {
+    width: 40px; height: 40px;
+    border-radius: var(--al-radius-sm);
+    object-fit: cover;
+    border: 2px solid var(--al-border);
+    flex-shrink: 0;
+}
+.al-avatar-placeholder {
+    width: 40px; height: 40px;
+    border-radius: var(--al-radius-sm);
+    background: var(--al-accent-soft);
+    color: var(--al-accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: .85rem;
+    flex-shrink: 0;
+    border: 2px solid var(--al-border);
+}
+.al-person-name  { font-weight: 600; color: var(--al-text); }
+.al-person-course { font-size: .78rem; color: var(--al-muted); margin-top: .1rem; }
+
+/* ── Text excerpt ───────────────────────────────────────────── */
+.al-excerpt {
+    max-width: 260px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--al-muted);
+    font-size: .825rem;
+}
+
+/* ── Status badge ───────────────────────────────────────────── */
+.al-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .25rem .75rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.al-badge-active {
+    background: var(--al-success-soft);
+    color: #166534;
+    border: 1px solid var(--al-success-border);
+}
+.al-badge-inactive {
+    background: #f3f4f6;
+    color: var(--al-muted);
+    border: 1px solid var(--al-border);
+}
+.al-badge-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.al-badge-active .al-badge-dot   { background: var(--al-success); }
+.al-badge-inactive .al-badge-dot { background: #9ca3af; }
+
+/* ── Sort order pill ────────────────────────────────────────── */
+.al-order-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 24px;
+    padding: 0 .6rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+    background: var(--al-accent-soft);
+    color: var(--al-accent);
+    border: 1px solid #c7d2fe;
+}
+
+/* ── Action buttons in table ────────────────────────────────── */
+.al-actions { display: flex; gap: .4rem; align-items: center; }
+.al-actions form { margin: 0; }
+
+/* ── Empty state ────────────────────────────────────────────── */
+.al-empty { padding: 4rem 2rem; text-align: center; color: var(--al-muted); }
+.al-empty svg { opacity: .28; margin-bottom: 1rem; }
+.al-empty h3 { font-size: 1rem; font-weight: 600; color: var(--al-text); margin: 0 0 .35rem; }
+.al-empty p  { font-size: .875rem; margin: 0; }
+
+/* ── Pagination ─────────────────────────────────────────────── */
+.al-pagination {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--al-border);
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* ── Show / detail card ─────────────────────────────────────── */
+.al-detail-banner {
+    height: 90px;
+    background: linear-gradient(135deg, var(--al-accent) 0%, #7c3aed 100%);
+    border-radius: var(--al-radius) var(--al-radius) 0 0;
+    position: relative;
+}
+.al-detail-avatar-wrap {
+    position: absolute;
+    bottom: -28px;
+    left: 2rem;
+}
+.al-detail-avatar {
+    width: 60px; height: 60px;
+    border-radius: var(--al-radius-sm);
+    object-fit: cover;
+    border: 3px solid var(--al-surface);
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+.al-detail-avatar-placeholder {
+    width: 60px; height: 60px;
+    border-radius: var(--al-radius-sm);
+    background: var(--al-accent-soft);
+    color: var(--al-accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; font-weight: 800;
+    border: 3px solid var(--al-surface);
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+.al-detail-body { padding: 3.75rem 2rem 2rem; }
+.al-detail-name { font-size: 1.2rem; font-weight: 700; margin: 0 0 .2rem; }
+.al-detail-course { font-size: .875rem; color: var(--al-muted); margin: 0 0 .85rem; }
+
+.al-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+}
+@media (max-width: 480px) { .al-detail-grid { grid-template-columns: 1fr; } }
+
+.al-detail-label {
+    font-size: .73rem;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--al-muted);
+    font-weight: 700;
+    margin-bottom: .3rem;
+}
+.al-detail-value { font-size: .9rem; color: var(--al-text); font-weight: 500; }
+.al-detail-text  { font-size: .9rem; color: var(--al-text); line-height: 1.7; }
+
+.al-divider { border: none; border-top: 1px solid var(--al-border); margin: 1.5rem 0; }
+</style>

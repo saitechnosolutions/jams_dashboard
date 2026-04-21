@@ -1,5 +1,5 @@
-<form method="post" name="redirect" action="{{ env('CCA_URL') }}">
-    <input type="hidden" name="encRequest" value="{{ $encrypted_data }}">
+<form method="post" action="{{ $ccav_url }}" name="redirect">
+    <input type="hidden" name="encRequest" value="{{ $encRequest }}">
     <input type="hidden" name="access_code" value="{{ $access_code }}">
 </form>
 

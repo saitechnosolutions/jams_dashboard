@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\News;
 use App\Http\Requests\NewsRequest;
+use App\Http\Resources\NewsCollection;
+use App\Models\News;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -171,5 +172,12 @@ class NewsController extends Controller
         $news->update(['images' => array_values($images)]);
 
         return response()->json(['success' => true]);
+    }
+
+    public function getNewsDetails()
+    {
+        $news = News::get();
+
+        return new NewsCollection($news);
     }
 }

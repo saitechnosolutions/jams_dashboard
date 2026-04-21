@@ -12,10 +12,12 @@ class Gallery extends Model
         'short_description',
         'image_path',
         'is_active',
+         'extra_photos',
         'sort_order',
     ];
 
     protected $casts = [
+        'extra_photos' => 'array',
         'is_active' => 'boolean',
     ];
 

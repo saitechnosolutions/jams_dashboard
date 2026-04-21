@@ -3,6 +3,26 @@
 @section('title', 'Dashboard | Jeyanthinathar Academy of Marine Studies')
 @section('title-sub', 'Dashboard')
 @section('pagetitle', 'Online Registered Students')
+<style>
+    .pagination {
+    margin: 0;
+}
+
+.page-link {
+    padding: 6px 12px;
+}
+
+.card-footer {
+    gap: 10px;
+}
+
+@media (max-width: 768px) {
+    .card-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
 @section('content')
 
 <div class="container-fluid px-4">
@@ -104,6 +124,7 @@
                             <th>Mobile</th>
                             <th>Date of Birth</th>
                             <th>Role</th>
+                            <th>Application Count</th>
                             <th>Joined</th>
                             <th class="text-end" width="130">Actions</th>
                         </tr>
@@ -144,6 +165,7 @@
                             <td class="small text-muted">
                                 {{ $user->date_of_birth }}
                             </td>
+
                             <td>
                                 @if($roleName)
                                     <span class="badge bg-{{ $roleColor }}-subtle
@@ -155,6 +177,7 @@
                                     <span class="text-muted small">No role</span>
                                 @endif
                             </td>
+                            <td class="text-muted small text-nowrap">{{ $user->studentApplications?->count() }}</td>
                             <td class="text-muted small text-nowrap">
                                 {{ $user->created_at->format('d M Y') }}
                             </td>
@@ -182,14 +205,19 @@
                 </table>
             </div>
 
-            @if($users->hasPages())
-            <div class="card-footer bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <small class="text-muted">
-                    Showing {{ $users->firstItem() }}–{{ $users->lastItem() }} of {{ $users->total() }}
-                </small>
-                {{ $users->withQueryString()->links() }}
-            </div>
-            @endif
+             @if($users->hasPages())
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center flex-wrap">
+
+    <small class="text-muted">
+        Showing {{ $users->firstItem() }}–{{ $users->lastItem() }} of {{ $users->total() }}
+    </small>
+
+    <div class="d-flex justify-content-end  w-md-auto">
+        {{ $users->withQueryString()->links('pagination::bootstrap-5') }}
+    </div>
+
+</div>
+        @endif
         @endif
     </div>
 </div>
@@ -219,6 +247,8 @@
     </div>
 </div>
 
+</div>
+</main>
 @push('scripts')
 <script>
 function confirmDelete(url, name) {

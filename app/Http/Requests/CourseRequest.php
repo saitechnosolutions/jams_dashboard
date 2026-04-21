@@ -21,9 +21,13 @@ class CourseRequest extends FormRequest
             'is_active'         => ['boolean'],
             'sort_order'        => ['integer', 'min:0'],
             'course_category_id'        => ['integer'],
+            'per_batch_count'        => ['integer'],
+            'non_sponsored_fees'        => ['nullable'],
+            'sponsored_fees'        => ['nullable'],
 
             // E-Brochure (PDF only, max 5 MB)
             'ebrochure'         => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
+            'course_image'         => ['nullable', 'file', 'max:2024'],
 
             // ── Next Batch (repeatable rows) ─────────────────────────────────
             'batches'               => ['nullable', 'array'],
@@ -64,6 +68,10 @@ class CourseRequest extends FormRequest
             'documents.*.is_mandatory'      => ['boolean'],
             'documents.*.note'              => ['nullable', 'string'],
             'documents.*.sort_order'        => ['integer', 'min:0'],
+
+              // ── Rules Needed (repeatable rows) ───────────────────────────
+            'rules'                     => ['nullable', 'array'],
+            'rules.*.rules'     => ['nullable', 'string', 'max:255'],
         ];
     }
 

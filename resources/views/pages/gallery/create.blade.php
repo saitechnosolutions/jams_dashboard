@@ -29,6 +29,4 @@
     @include('pages.gallery.form')
 
 </div>
-</div>
-</main>
 @endsection

@@ -55,7 +55,7 @@
                                 </p>
                             </form>
                             <div class="text-center">
-                                <a href="/register">New User Register</a>
+                                <a href="/register">New Student Register</a>
                             </div>
                         </div>
                     </div>

@@ -192,7 +192,7 @@
                                         'delete'=>'danger','approve'=>'info','reject'=>'secondary','export'=>'dark'][$act];
                             @endphp
                             <div class="form-check m-0">
-                                <input class="form-check-input visually-hidden"
+                                <input class="form-check-input"
                                        type="checkbox"
                                        name="actions[]"
                                        value="{{ $act }}"
@@ -200,7 +200,7 @@
                                        {{ in_array($act, ['view','create','edit','delete']) ? 'checked' : '' }}>
                                 <label for="bulk_{{ $act }}"
                                        class="badge border px-3 py-2 cursor-pointer bulk-badge-{{ $act }}"
-                                       style="cursor:pointer; font-size:13px;"
+                                       style="cursor:pointer; font-size:13px;background-color:grey;width:70px"
                                        data-color="{{ $ac2 }}">
                                     {{ $act }}
                                 </label>

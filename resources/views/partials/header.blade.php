@@ -1,3 +1,68 @@
+<style>
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-toggle {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    background: #fff;
+    padding: 8px 12px;
+    border-radius: 50px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.dropdown-toggle img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.user-info .name {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.user-info .role {
+    font-size: 12px;
+    color: #777;
+}
+
+/* Dropdown hidden by default */
+.dropdown-menu {
+    position: absolute;
+    top: 110%;
+    right: 0;
+    width: 200px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+
+    display: none;
+    z-index: 999;
+}
+
+.dropdown-menu a {
+    display: block;
+    padding: 12px 15px;
+    text-decoration: none;
+    color: #333;
+}
+
+.dropdown-menu a:hover {
+    background: #f1f1f1;
+}
+
+/* SHOW CLASS */
+.dropdown-menu.show {
+    display: block;
+}
+
+</style>
+
 <!-- Begin Header -->
 <header class="app-header" id="appHeader">
     <div class="container-fluid w-100">
@@ -21,15 +86,26 @@
             </div>
             <div class="flex-shrink-0 d-flex align-items-center gap-1">
 
-                <div class="dropdown">
-  <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Dropdown button
-  </button>
-  <ul class="dropdown-menu">
-    <li><a class="dropdown-item" href="#">Action</a></li>
-    <li><a class="dropdown-item" href="#">Another action</a></li>
-    <li><a class="dropdown-item" href="#">Something else here</a></li>
-  </ul>
+                <div style="display:flex; justify-content:flex-end;">
+
+    <div class="dropdown">
+
+        <div class="dropdown-toggle" onclick="toggleDropdown()">
+            <img src="https://i.pravatar.cc/100">
+            <div class="user-info">
+                <div class="name">{{ Auth::user()->name }}</div>
+                <div class="role" style="text-transform: capitalize">{{ $roleName }}</div>
+            </div>
+        </div>
+
+        <div class="dropdown-menu" id="dropdownMenu">
+            {{--  <a href="/profile">My Profile</a>  --}}
+            {{--  <a href="/contact">Contact Us</a>  --}}
+            <a href="/logout">Logout</a>
+        </div>
+
+    </div>
+
 </div>
 
                 {{--  <div class="dropdown pe-dropdown-mega d-none d-md-block">

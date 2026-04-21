@@ -3,6 +3,7 @@
 @section('title', 'Dashboard | Jeyanthinathar Academy of Marine Studies')
 @section('title-sub', 'Dashboard')
 @section('pagetitle', 'Online Registered Students')
+
 @section('content')
 
 <div class="container-fluid px-4">
@@ -188,12 +189,12 @@
 </div>
     </main>
 
-@push('scripts')
+@section('js')
 <script>
 function confirmDelete(url) {
     document.getElementById('deleteForm').action = url;
     new bootstrap.Modal(document.getElementById('deleteModal')).show();
 }
 </script>
-@endpush
+@endsection
 @endsection

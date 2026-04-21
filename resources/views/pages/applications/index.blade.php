@@ -9,9 +9,20 @@
 
     <div class="d-flex align-items-center justify-content-between mb-4">
         <h4 class="mb-0 fw-bold">Student Applications</h4>
-        <a href="/application/create" class="btn btn-primary">
+        <div>
+             <a href="{{ url('/applications/export?' . http_build_query(request()->all())) }}"
+   class="btn btn-success btn-sm">
+   Export Excel
+</a>
+
+      <a href="{{ url('/applications/pdf?' . http_build_query(request()->all())) }}"
+   class="btn btn-danger btn-sm">
+   Export PDF
+</a>
+         <a href="/student-courses" class="btn btn-primary btn-sm">
             <i class="bi bi-plus-lg me-1"></i> New Application
         </a>
+        </div>
     </div>
 
     @if(session('success'))
@@ -26,7 +37,7 @@
         @foreach([
             ['label'=>'Total','key'=>'total','icon'=>'bi-people','color'=>'primary'],
             ['label'=>'Submitted','key'=>'submitted','icon'=>'bi-send','color'=>'info'],
-            ['label'=>'Under Review','key'=>'under_review','icon'=>'bi-hourglass-split','color'=>'warning'],
+            ['label'=>'Draft','key'=>'draft','icon'=>'bi-hourglass-split','color'=>'warning'],
             ['label'=>'Approved','key'=>'approved','icon'=>'bi-check-circle','color'=>'success'],
             ['label'=>'Rejected','key'=>'rejected','icon'=>'bi-x-circle','color'=>'danger'],
         ] as $s)
@@ -50,7 +61,7 @@
     {{-- Filters --}}
     <form method="GET" class="mb-3">
         <div class="row g-2 align-items-end">
-            <div class="col-md-4">
+            <div class="col-md-5">
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-search"></i></span>
                     <input type="text" name="search" class="form-control"
@@ -68,6 +79,43 @@
                     @endforeach
                 </select>
             </div>
+
+            <div class="col-md-2">
+                <select name="course_id" class="form-select">
+                    <option value="">All Courses</option>
+
+                    @foreach($courses as $course)
+                        <option value="{{ $course->id }}" {{ request('course_id')==$course->id?'selected':'' }}>
+                           {{ $course->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+             <div class="col-md-2">
+                <select name="batch_id" class="form-select">
+                    <option value="">Batches</option>
+                    @foreach($batches as $batch)
+                        <option value="{{ $batch->id }}" {{ request('batch_id')==$batch->id?'selected':'' }}>
+                           {{ $batch->batch_name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+              <div class="col-md-2">
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Applied From</label>
+                    <input type="date" name="date_from" value="{{ request('date_from') }}"
+                           class="w-full rounded-lg border border-gray-300 bg-gray-50 py-2 px-3 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
+                </div>
+
+                {{-- Joined To --}}
+                <div class="col-md-2">
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Applied To</label>
+                    <input type="date" name="date_to" value="{{ request('date_to') }}"
+                           class="w-full rounded-lg border border-gray-300 bg-gray-50 py-2 px-3 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 transition">
+                </div>
+
             <div class="col-auto d-flex gap-2">
                 <button type="submit" class="btn btn-secondary">Filter</button>
                 @if(request()->hasAny(['search','status','course_id']))
@@ -108,11 +156,11 @@
                 <tbody>
                     @foreach($applications as $app)
                     <tr>
-                        <td><code class="small">{{ $app->application_number }}</code></td>
+                        <td><code class="small">{{ $app->application_number ?? '-'}} <br> <span style="font-size:10px;color:green">Temp App No : {{ $app->temp_application_no }}</span></code></td>
                         <td class="fw-semibold">{{ $app->full_name }}</td>
                         <td class="text-muted small">{{ $app->email }}</td>
                         <td class="text-muted small">{{ $app->whatsapp_number }}</td>
-                        <td class="small">{{ $app->course?->name ?? 'ID:'.$app->course_id }}</td>
+                        <td class="small">{{ $app->course?->name ?? 'ID:'.$app->course_id }} <br> {{ $app->batch?->batch_name }}</td>
                         <td>
                             <span class="badge bg-{{ $app->status_badge }}-subtle
                                          text-{{ $app->status_badge }}
@@ -123,14 +171,35 @@
                         <td class="text-muted small">{{ $app->created_at->format('d M Y') }}</td>
                         <td class="text-end">
                             <div class="btn-group btn-group-sm">
-                                <a href="{{ route('application.show', $app) }}"
+
+                                  @if($app->course?->course_category_id == 1)
+
+                                     <a href="{{ route('application.show', $app) }}"
                                    class="btn btn-outline-secondary" title="View">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{{ route('application.edit', $app) }}"
-                                   class="btn btn-outline-primary" title="Edit">
+                                     @else
+                                      <a href="/seafarer-applications/{{ $app->id }}"
+                                   class="btn btn-outline-secondary" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                @endif
+
+                                 @if($app->course?->course_category_id == 1)
+                                    <a href="{{ route('application.edit', $app) }}"
+                                   class="btn btn-outline-secondary" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
+                                     @else
+
+                                      <a href="seafarer-applications/{{ $app->id }}/edit/1"
+                                   class="btn btn-outline-secondary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                @endif
+
+
                                 <button class="btn btn-outline-danger" title="Delete"
                                         onclick="confirmDelete('{{ route('application.destroy',$app) }}')">
                                     <i class="bi bi-trash"></i>

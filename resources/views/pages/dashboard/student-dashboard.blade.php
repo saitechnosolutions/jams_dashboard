@@ -2,8 +2,73 @@
 
 @section('title', 'Dashboard | Jeyanthinathar Academy of Marine Studies')
 @section('title-sub', 'Dashboard')
-@section('pagetitle', 'Student Dashboard')
+{{--  @section('pagetitle', 'Student Dashboard')  --}}
 @section('content')
+<style>
+    .detail-card {
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.detail-card-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    color: #fff;
+    padding: 13px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 14px;
+}
+.detail-card-header .edit-link {
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(255,255,255,.85);
+    text-decoration: none;
+    background: rgba(255,255,255,.15);
+    padding: 3px 10px;
+    border-radius: 20px;
+    transition: background .2s;
+}
+.detail-card-header .edit-link:hover { background: rgba(255,255,255,.25); color: #fff; }
+.detail-card-body { padding: 22px 20px; background: #fff; }
+
+    /* ── Step tracker ── */
+.step-tracker { display: flex; gap: 0; margin-bottom: 0; }
+.step-dot {
+    flex: 1; text-align: center; padding: 8px 4px;
+    font-size: 11px; color: #6c757d; position: relative;
+}
+.step-dot:not(:last-child)::after {
+    content: ''; position: absolute; top: 16px; left: 50%; right: -50%;
+    height: 2px; background: #dee2e6;
+}
+.step-dot.done:not(:last-child)::after { background: #0d6efd; }
+.step-dot-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; margin: 0 auto 4px;
+    border: 2px solid #dee2e6; background: #fff; color: #adb5bd;
+    position: relative; z-index: 1;
+}
+.step-dot.done  .step-dot-icon { border-color: #0d6efd; background: #0d6efd; color: #fff; }
+.step-dot.current .step-dot-icon { border-color: #0d6efd; color: #0d6efd; background: #e7f1ff; }
+
+/* ── Timeline ── */
+.timeline { border-left: 2px solid #e9ecef; padding-left: 20px; margin-left: 8px; }
+.timeline-item { position: relative; margin-bottom: 16px; }
+.timeline-item:last-child { margin-bottom: 0; }
+.timeline-item::before {
+    content: ''; position: absolute; left: -26px; top: 4px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #0d6efd; border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #0d6efd;
+}
+.timeline-date { font-size: 11px; color: #6c757d; }
+.timeline-text { font-size: 13px; color: #343a40; }
+</style>
 <div class="container-fluid px-4">
 
     {{-- ══════════════════════════════════════════════════════════
@@ -27,7 +92,7 @@
                             {{ $student->email }}
                         </div>
                         <div class="mt-1 d-flex gap-2 flex-wrap">
-                            <span class="badge bg-white bg-opacity-15 text-white border border-white border-opacity-25">
+                            <span class="badge bg-white bg-opacity-15 text-danger border border-white border-opacity-25" >
                                 <i class="bi bi-layers me-1"></i>
                                 {{ $allStats['total'] }} Application{{ $allStats['total'] !== 1 ? 's' : '' }}
                             </span>
@@ -53,7 +118,7 @@
                     </div>
                 </div>
 
-                <a href="{{ route('application.create') }}" class="btn btn-light btn-sm fw-semibold">
+                <a href="/student-courses" class="btn btn-light btn-sm fw-semibold">
                     <i class="bi bi-plus-lg me-1"></i> Apply for Another Course
                 </a>
 
@@ -97,7 +162,7 @@
                     Your Applications
                     <span class="badge bg-primary ms-1">{{ $applications->count() }}</span>
                 </h6>
-                <a href="{{ route('application.create') }}" class="btn btn-sm btn-outline-primary">
+                <a href="/student-courses" class="btn btn-sm btn-outline-primary">
                     <i class="bi bi-plus-lg me-1"></i> New Application
                 </a>
             </div>
@@ -150,12 +215,13 @@
                                           style="font-size:10px;">
                                         {{ ucfirst(str_replace('_', ' ', $app->status)) }}
                                     </span>
+
                                     <span class="text-muted" style="font-size:11px;">
-                                        {{ $app->batch?->name ?? 'Batch: '.$app->batch_id }}
+                                        {{ $app->batch?->batch_name ?? 'Batch: '.$app->batch?->batch_name }}
                                     </span>
                                 </div>
                                 <div class="text-muted mt-1" style="font-size:10px;">
-                                    <i class="bi bi-hash"></i>{{ $app->application_number }}
+                                    <i class="bi bi-hash"></i>{{ $app->application_number ?? $application->temp_application_no }}
                                 </div>
                             </div>
 
@@ -181,7 +247,7 @@
             <i class="bi bi-journal-plus fs-1 text-muted d-block mb-3"></i>
             <h5 class="fw-bold mb-2">No Application Found</h5>
             <p class="text-muted mb-4">You haven't applied for any course yet. Start your application now!</p>
-            <a href="{{ route('application.create') }}" class="btn btn-primary px-5">
+            <a href="/student-courses" class="btn btn-primary px-5">
                 <i class="bi bi-plus-lg me-1"></i> Start Application
             </a>
         </div>
@@ -211,13 +277,14 @@
     </div>
     @endif
 
+
     {{-- ══════════════════════════════════════════════════════════
          QUICK INFO CARDS (for selected application)
     ══════════════════════════════════════════════════════════ --}}
     <div class="row g-3 mb-4">
         @foreach([
             ['label'=>'Course',   'value'=>$application->course?->name ?? '—',     'icon'=>'bi-mortarboard-fill',    'color'=>'primary'],
-            ['label'=>'Batch',    'value'=>$application->batch?->name ?? '—',      'icon'=>'bi-calendar2-week-fill', 'color'=>'success'],
+            ['label'=>'Batch',    'value'=>$application->batch?->batch_name ?? '—',      'icon'=>'bi-calendar2-week-fill', 'color'=>'success'],
             ['label'=>'Fees',     'value'=>'₹'.number_format($application->admission_fees ?? 0), 'icon'=>'bi-currency-rupee',    'color'=>'warning'],
             ['label'=>'Duration', 'value'=>$application->duration ?? '—',           'icon'=>'bi-clock-fill',          'color'=>'info'],
         ] as $card)
@@ -242,6 +309,8 @@
     {{-- ══════════════════════════════════════════════════════════
          APPLICATION STATUS TRACKER
     ══════════════════════════════════════════════════════════ --}}
+
+    @if($application->course?->course_category_id == 1)
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h6 class="mb-0 fw-semibold">
@@ -357,18 +426,93 @@
             </div>
             @endif
 
+
             <div class="text-center mt-3">
                 <small class="text-muted">
                     Applied on <strong>{{ $application->created_at->format('d M Y') }}</strong>
                     · Last updated <strong>{{ $application->updated_at->diffForHumans() }}</strong>
+                    @if($application->course?->course_category_id == 1)
                     · <a href="{{ route('application.show', $application) }}" class="text-primary">
                         View full application →
                     </a>
+                    @else
+                    · <a href='/seafarer-applications/{{ $application->id }}' class="text-primary">
+                        View full application →
+                    </a>
+                    @endif
+
                 </small>
             </div>
 
         </div>
     </div>
+    @else
+     <div class="detail-card h-100 mb-4">
+                <div class="detail-card-header">
+                   Application Status
+                @if($applications->count() > 1)
+                    <span class="text-muted fw-normal small ms-2">
+                        — {{ $application->course?->name ?? $application->application_number }}
+                    </span>
+                @endif
+                </div>
+                <div class="detail-card-body">
+                    @php
+                        $currentStep = $application->current_step ?? 1;
+                        $stepLabels  = ['Personal Details', 'Document Details', 'Upload Documents', 'Declaration'];
+                        $completedCount = $currentStep - 1;
+                        $progressPct = round(min($completedCount, 3) / 3 * 100);
+                    @endphp
+
+                    <div class="step-tracker mb-3">
+                        @foreach ($stepLabels as $i => $label)
+                            @php
+                                $sNum = $i + 1;
+                                $isDone    = $sNum < $currentStep;
+                                $isCurrent = $sNum === $currentStep;
+                                $dotClass  = $isDone ? 'done' : ($isCurrent ? 'current' : '');
+                            @endphp
+                            <div class="step-dot {{ $dotClass }}">
+                                <div class="step-dot-icon">
+                                    @if ($isDone)
+                                        <i class="bi bi-check-lg"></i>
+                                    @else
+                                        {{ $sNum }}
+                                    @endif
+                                </div>
+                                <div style="font-size:11px;">{{ $label }}</div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small">{{ $completedCount }}/3 steps completed</span>
+                        <span class="text-muted small fw-semibold">{{ $progressPct }}%</span>
+                    </div>
+                    <div class="progress" style="height: 6px; border-radius: 4px;">
+                        <div class="progress-bar bg-primary" style="width: {{ $progressPct }}%"></div>
+                    </div>
+                    <div class="text-center mt-3">
+                <small class="text-muted">
+                    Applied on <strong>{{ $application->created_at->format('d M Y') }}</strong>
+                    · Last updated <strong>{{ $application->updated_at->diffForHumans() }}</strong>
+                    @if($application->course?->course_category_id == 1)
+                    · <a href="{{ route('application.show', $application) }}" class="text-primary">
+                        View full application →
+                    </a>
+                    @else
+                    · <a href='/seafarer-applications/{{ $application->id }}' class="text-primary">
+                        View full application →
+                    </a>
+                    @endif
+
+                </small>
+            </div>
+                </div>
+            </div>
+    @endif
+
+
 
     {{-- ══════════════════════════════════════════════════════════
          ALL APPLICATIONS MINI TABLE (when multiple)
@@ -405,7 +549,7 @@
                     @endphp
                     <tr class="{{ $application->id === $app->id ? 'table-primary' : '' }}">
                         <td>
-                            <code class="small">{{ $app->application_number }}</code>
+                            <code class="small">{{ $app->application_number ?? $app->temp_application_no }}</code>
                             @if($application->id === $app->id)
                                 <span class="badge bg-primary ms-1" style="font-size:9px;">Viewing</span>
                             @endif
@@ -430,10 +574,19 @@
                                    class="btn btn-outline-secondary" title="View in Dashboard">
                                     <i class="bi bi-speedometer2"></i>
                                 </a>
-                                <a href="{{ route('application.show', $app) }}"
-                                   class="btn btn-outline-secondary" title="View Application">
-                                    <i class="bi bi-eye"></i>
-                                </a>
+
+                                @if($app->course?->course_category_id == 1)
+                                    <a href="{{ route('application.show', $app) }}"
+                                         class="btn btn-outline-secondary" title="View Application">
+                                         <i class="bi bi-eye"></i>
+                                     </a>
+                                     @else
+                                      <a href="/seafarer-applications/{{ $app->id }}"
+                                         class="btn btn-outline-secondary" title="View Application">
+                                         <i class="bi bi-eye"></i>
+                                     </a>
+                                @endif
+
                                 @if(in_array($app->status, ['draft']))
                                 <a href="{{ route('application.edit', [$app, 'step' => 1]) }}"
                                    class="btn btn-outline-primary" title="Edit">

@@ -31,7 +31,6 @@ class ApplicationRequest extends FormRequest
         return [
             'course_id'      => 'required|integer',
             'batch_id'       => 'required|integer',
-            'admission_fees' => 'required|numeric|min:0',
             'duration'       => 'required|string|max:100',
         ];
     }
@@ -42,7 +41,7 @@ class ApplicationRequest extends FormRequest
         return [
             'first_name'     => 'required|string|max:100',
             'last_name'      => 'required|string|max:100',
-            'date_of_birth'  => 'required|date|before:today',
+            'date_of_birth' => 'required|date|before_or_equal:' . now()->subYears(18)->format('Y-m-d'),
             'gender'         => 'required|in:male,female,other',
             'region'         => 'nullable|string|max:100',
             'place_of_birth' => 'nullable|string|max:100',
@@ -56,6 +55,8 @@ class ApplicationRequest extends FormRequest
             'passport_number'=> 'nullable|string|max:20',
             'has_indos_number'=> 'required|boolean',
             'indos_number'   => 'nullable|string|max:50',
+            'medical_standard_med'   => 'required',
+
         ];
     }
 
@@ -99,6 +100,7 @@ class ApplicationRequest extends FormRequest
             'twelfth_english_total'         => 'nullable|numeric|min:0',
             'twelfth_english_obtained'      => 'nullable|numeric|min:0',
             'twelfth_english_percentage'    => 'nullable|numeric|min:0|max:100',
+            'imect_rank'    => 'nullable',
         ];
     }
 
@@ -117,6 +119,7 @@ class ApplicationRequest extends FormRequest
             'college_board'            => 'nullable|string|max:100',
             'college_year_of_passing'  => 'nullable|digits:4|integer|min:1990|max:' . date('Y'),
             'college_course_name'      => 'nullable|string|max:200',
+            'department'   => 'nullable',
         ];
     }
 
@@ -135,6 +138,11 @@ class ApplicationRequest extends FormRequest
             'doc_community_certificate'=> 'nullable|file|mimes:' . $mimes . '|max:' . $maxKb,
             'doc_birth_certificate'    => 'nullable|file|mimes:' . $mimes . '|max:' . $maxKb,
             'doc_medical_fitness'      => 'nullable|file|mimes:' . $mimes . '|max:' . $maxKb,
+            'doc_passport'      => 'nullable|file|mimes:' . $mimes . '|max:' . $maxKb,
+            'doc_signature'      => 'nullable|file|mimes:' . $mimes . '|max:' . $maxKb,
+            'doc_imect_rank_card'      => 'nullable|file|mimes:' . $mimes . '|max:' . $maxKb,
+            'doc_degree_overall_marksheet_and_certificate'      => 'nullable|file|mimes:' . $mimes . '|max:' . $maxKb,
+            'doc_iti_overall_marksheet_and_certificate'      => 'nullable|file|mimes:' . $mimes . '|max:' . $maxKb,
         ];
     }
 
@@ -144,6 +152,9 @@ class ApplicationRequest extends FormRequest
         return [
             'student_declaration' => 'required|accepted',
             'parent_declaration'  => 'required|accepted',
+            'terms_and_confitions'  => 'required|accepted',
+            'privacy_policy'  => 'required|accepted',
+            'return_policy'  => 'required|accepted',
         ];
     }
 

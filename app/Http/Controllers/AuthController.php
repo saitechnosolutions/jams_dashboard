@@ -2,15 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OtpMail;
+use App\Mail\WelcomeMail;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 
 class AuthController extends Controller
 {
+
+function generateOtp()
+{
+    return rand(100000, 999999);
+}
 
    public function signup(Request $request)
 {
@@ -23,20 +32,26 @@ class AuthController extends Controller
             'date_of_birth' => 'required|date',
         ]);
 
+         $otp = rand(100000, 999999);
+
         $user = new User();
         $user->name = $request->name;
         $user->email = $request->email;
         $user->mobile_number = $request->mobile_number;
         $user->date_of_birth = $request->date_of_birth;
         $user->user_type = 'student';
-        $user->password = Hash::make($request->mobile_number . "@" . date("Y"));
+        $user->password = Carbon::parse($request->date_of_birth)->format('d-m-Y');
+        $user->otp = $otp;
+        $user->otp_expires_at = now()->addMinutes(5);
         $user->save();
-
-
         $user->assignRole('student');
 
+         Mail::to($user->email)->send(new OtpMail($otp));
+        //  Mail::to($user->email)->send(new WelcomeMail($user));
 
-        return redirect('/dashboard')->with('message', 'User Registered Successfully. Please Login...');
+        return redirect('/otp-verification')
+    ->with('message', 'Please Check youer Email. Verify Your OTP')
+    ->with('user_id', $user->id);
 
     } catch (\Illuminate\Validation\ValidationException $e) {
 
@@ -59,6 +74,65 @@ class AuthController extends Controller
     }
 }
 
+    public function verifyOtp(Request $request)
+{
+
+    $request->validate([
+        'user_id' => 'required',
+        'otp'     => 'required'
+    ]);
+
+    $user = User::find($request->user_id);
+
+    if ($user->otp !== $request->otp) {
+        return redirect('/otp-verification')->with('message', 'Invalid OTP...');
+    }
+
+    if (now()->gt($user->otp_expires_at)) {
+        return redirect('/otp-verification')->with('message', 'OTP Expired...');
+    }
+
+    $user->update([
+        'otp_verfication_status' => 'verified',
+        'otp' => null,
+        'otp_expires_at' => null
+    ]);
+
+            Mail::to($user->email)->send(new WelcomeMail($user));
+
+    // Auto login
+    // Auth::login($user);
+
+    // return response()->json([
+    //     'status' => true,
+    //     'message' => 'OTP verified successfully'
+    // ]);
+
+    return redirect('/')->with('message', 'User Registered Successfully. Please Login...');
+}
+
+public function resendOtp(Request $request)
+{
+    $request->validate([
+        'user_id' => 'required'
+    ]);
+
+    $user = User::find($request->user_id);
+
+    $otp = rand(100000, 999999);
+
+    $user->update([
+        'otp' => $otp,
+        'otp_expires_at' => now()->addMinutes(5)
+    ]);
+
+    Mail::to($user->email)->send(new OtpMail($otp));
+
+    return redirect('/otp-verification')
+    ->with('message', 'OTP Resend Successfully. Verify Your OTP')
+    ->with('user_id', $user->id);
+}
+
     public function signin(Request $request)
     {
 
@@ -75,22 +149,61 @@ class AuthController extends Controller
             ];
 
             // Attempt authentication
+            // if (Auth::attempt($credentials)) {
+            //     $user = Auth::user();
+            //     $role = $user->getRoleNames()->first();
+
+
+
+            //     if($role == 'super-admin' || $role == 'super admin' || $role == 'staff')
+            //         {
+            //             return redirect('/admin/admin-dashboard')->with('message', 'User Login Successfully...');
+            //         }
+            //         else
+            //         {
+            //             if($user->user_type == 'student' && $user->otp_verfication_status == 'verified')
+            //                 {
+            //                     return redirect('/student/student-dashboard')->with('message', 'User Login Successfully...');
+            //                 }
+            //                 else
+            //                 {
+            //                     return redirect('/')->with('message', 'Your Account Not Verified. Please Contact Administration');
+            //                 }
+            //         }
+
+
+            // }
+
             if (Auth::attempt($credentials)) {
-                $user = Auth::user();
-                $role = $user->getRoleNames()->first();
 
+    $user = Auth::user();
+    $role = $user->getRoleNames()->first();
 
-                if($role == 'super-admin' || $role == 'super admin')
-                    {
-                        return redirect('/admin/admin-dashboard')->with('message', 'User Login Successfully...');
-                    }
-                    else
-                        {
-                            return redirect('/student/student-dashboard')->with('message', 'User Login Successfully...');
-                        }
+    // 🚨 Block unverified students BEFORE redirect
+    if ($user->user_type === 'student' && $user->otp_verfication_status !== 'verified') {
 
+        Auth::logout();
 
-            }
+        return redirect('/')
+            ->with('error', 'Please verify your OTP before login.');
+    }
+
+    // ✅ Admin / Staff
+    if (in_array($role, ['super-admin', 'staff', 'agent'])) {
+        return redirect('/admin/admin-dashboard')
+            ->with('message', 'User Login Successfully...');
+    }
+
+    // ✅ Student
+    if ($user->user_type === 'student') {
+        return redirect('/student/student-dashboard')
+            ->with('message', 'User Login Successfully...');
+    }
+
+    // ✅ Default fallback
+    return redirect('/')
+        ->with('message', 'User Login Successfully...');
+}
 
             return back()->with('error', 'Credentials are incorrect...');
         } catch (\Exception $e) {
@@ -156,5 +269,10 @@ class AuthController extends Controller
                 500
             );
         }
+    }
+
+    public function otpVerificationViewPage()
+    {
+        return view('pages.auth.otp_verification');
     }
 }

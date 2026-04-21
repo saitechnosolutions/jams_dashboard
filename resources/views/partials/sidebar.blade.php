@@ -16,7 +16,7 @@
                 Main
             </li>
 
-            @if($roleName == 'super-admin' || $roleName == 'super admin' || $roleName == 'admin')
+            @if($roleName == 'super-admin' || $roleName == 'super admin' || $roleName == 'admin' || $roleName == 'agent')
                 <li class="pe-slide pe-has-sub">
                     <a href="/admin/admin-dashboard" class="pe-nav-link" >
                         <i class="bi bi-speedometer2 pe-nav-icon"></i>
@@ -34,53 +34,80 @@
                 </li>
             @endif
 
-             @if($roleName == 'super-admin' || $roleName == 'super admin' || $roleName == 'admin')
-             <li class="pe-slide pe-has-sub">
-                <a href="#collapseUsers" class="pe-nav-link" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseUsers">
+
+
+
+            @can('users.view')
+            <li class="pe-slide pe-has-sub">
+                <a href="/admin/users" class="pe-nav-link" >
                     <i class="bi bi-mortarboard pe-nav-icon"></i>
-                    <span class="pe-nav-content">User</span>
-                    <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                    <span class="pe-nav-content">Users</span>
                 </a>
-                <ul class="pe-slide-menu collapse" id="collapseUsers">
-                   <li>
-                    <a href="/admin/users" class="pe-nav-link"  >
-                            <span class="pe-nav-sub-content">Users</span>
+            </li>
+            @endcan
 
-                        </a>
-                    </li>
-                    <li>
-                    <a href="/admin/roles" class="pe-nav-link"  >
-                            <span class="pe-nav-sub-content">Roles</span>
 
-                        </a>
-                    </li>
+            @can('students.view')
+             <li class="pe-slide pe-has-sub">
+                <a href="/admin/students" class="pe-nav-link" >
+                    <i class="bi bi-mortarboard pe-nav-icon"></i>
+                    <span class="pe-nav-content">Students</span>
+                </a>
+            </li>
+            @endcan
 
-                    <li>
-                    <a href="/admin/permissions" class="pe-nav-link"  >
-                            <span class="pe-nav-sub-content">Permissions</span>
-                        </a>
-                    </li>
+            @can('agents.view')
+            <li class="pe-slide pe-has-sub">
+                <a href="/admin/agents" class="pe-nav-link" >
+                    <i class="bi bi-mortarboard pe-nav-icon"></i>
+                    <span class="pe-nav-content">Agents</span>
+                </a>
+            </li>
+            @endcan
 
-                </ul>
+            @can('applications.view')
+            <li class="pe-slide pe-has-sub">
+                <a href="/application" class="pe-nav-link" >
+                    <i class="bi bi-mortarboard pe-nav-icon"></i>
+                    <span class="pe-nav-content">Applications</span>
+                </a>
+            </li>
+            @endcan
+
+
+            @can('paymenthistory.view')
+             <li class="pe-slide pe-has-sub">
+                <a href="/student-payment-history" class="pe-nav-link" >
+                    <i class="bi bi-mortarboard pe-nav-icon"></i>
+                    <span class="pe-nav-content">Payment History</span>
+                </a>
             </li>
 
+            @endcan
+
+            @if($roleName == 'super-admin' || $roleName == 'super admin')
             <li class="pe-menu-title">
                 Website
             </li>
+            @endif
 
+            @can('courses.view')
             <li class="pe-slide pe-has-sub">
                 <a href="/courses" class="pe-nav-link" >
                     <i class="bi bi-mortarboard pe-nav-icon"></i>
                     <span class="pe-nav-content">Courses</span>
                 </a>
             </li>
+            @endcan
 
+            @can('news.view')
             <li class="pe-slide pe-has-sub">
                 <a href="/news" class="pe-nav-link" >
                     <i class="bi bi-mortarboard pe-nav-icon"></i>
                     <span class="pe-nav-content">News</span>
                 </a>
             </li>
+            @endcan
 
             {{--  <li class="pe-slide pe-has-sub">
                 <a href="#" class="pe-nav-link" >
@@ -89,41 +116,96 @@
                 </a>
             </li>  --}}
 
+            @can('events.view')
             <li class="pe-slide pe-has-sub">
                 <a href="/events" class="pe-nav-link" >
                     <i class="bi bi-mortarboard pe-nav-icon"></i>
                     <span class="pe-nav-content">Events</span>
                 </a>
             </li>
+            @endcan
 
+            @can('gallery.view')
             <li class="pe-slide pe-has-sub">
                 <a href="/gallery" class="pe-nav-link" >
                     <i class="bi bi-mortarboard pe-nav-icon"></i>
                     <span class="pe-nav-content">Gallery</span>
                 </a>
             </li>
+            @endcan
 
+            @can('batches.view')
+            <li class="pe-slide pe-has-sub">
+                <a href="/batches" class="pe-nav-link" >
+                    <i class="bi bi-mortarboard pe-nav-icon"></i>
+                    <span class="pe-nav-content">Batches</span>
+                </a>
+            </li>
+            @endcan
+
+            {{--  <li class="pe-slide pe-has-sub">
+                <a href="/contact-submission" class="pe-nav-link" >
+                    <i class="bi bi-mortarboard pe-nav-icon"></i>
+                    <span class="pe-nav-content">Contact Submission</span>
+                </a>
+            </li>  --}}
+
+            @can('placements.view')
              <li class="pe-slide pe-has-sub">
-                <a href="#" class="pe-nav-link" >
+                <a href="/placement" class="pe-nav-link" >
                     <i class="bi bi-mortarboard pe-nav-icon"></i>
                     <span class="pe-nav-content">Placements</span>
                 </a>
             </li>
+            @endcan
 
+            @can('staff.view')
+              <li class="pe-slide pe-has-sub">
+                <a href="/organization-staff" class="pe-nav-link" >
+                    <i class="bi bi-mortarboard pe-nav-icon"></i>
+                    <span class="pe-nav-content">Staff</span>
+                </a>
+            </li>
+            @endcan
+
+            @can('alumni.view')
             <li class="pe-slide pe-has-sub">
-                <a href="#" class="pe-nav-link" >
+                <a href="/alumni" class="pe-nav-link" >
                     <i class="bi bi-mortarboard pe-nav-icon"></i>
                     <span class="pe-nav-content">Alumni</span>
                 </a>
             </li>
+            @endcan
 
+            @can('announcements.view')
             <li class="pe-slide pe-has-sub">
-                <a href="#" class="pe-nav-link" >
+                <a href="/announcements" class="pe-nav-link" >
                     <i class="bi bi-mortarboard pe-nav-icon"></i>
                     <span class="pe-nav-content">Announcements</span>
                 </a>
             </li>
-            @endif
+            @endcan
+
+
+            @can('recruiters.view')
+             <li class="pe-slide pe-has-sub">
+                <a href="/recruiters" class="pe-nav-link" >
+                    <i class="bi bi-mortarboard pe-nav-icon"></i>
+                    <span class="pe-nav-content">Recruiters</span>
+                </a>
+            </li>
+            @endcan
+
+            @can('testimonials.view')
+            <li class="pe-slide pe-has-sub">
+                <a href="/testimonials" class="pe-nav-link" >
+                    <i class="bi bi-mortarboard pe-nav-icon"></i>
+                    <span class="pe-nav-content">Testimonials</span>
+                </a>
+            </li>
+            @endcan
+
+
 
             {{--  <li class="pe-slide pe-has-sub">
                 <a href="/student-dashboard" class="pe-nav-link" >
@@ -135,44 +217,28 @@
             </li>  --}}
 
 
-             @if($roleName == 'student')
 
-                 <li class="pe-menu-title">
+            @can('student-menu-view.view')
+
+
+            <li class="pe-menu-title">
                 Students
             </li>
 
+
             <li class="pe-slide pe-has-sub">
-                <a href="#collapseAcademy" class="pe-nav-link" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseAcademy">
+                <a href="/student-courses" class="pe-nav-link" >
                     <i class="bi bi-mortarboard pe-nav-icon"></i>
-                    <span class="pe-nav-content">Students</span>
-                    <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                    <span class="pe-nav-content">Courses</span>
                 </a>
-                <ul class="pe-slide-menu collapse" id="collapseAcademy">
-                   <li>
-                    <a href="/student-courses" class="pe-nav-link"  >
-                            <span class="pe-nav-sub-content">Courses</span>
-
-                        </a>
-                    </li>
-                    <li>
-                    <a href="/payment-history" class="pe-nav-link"  >
-                            <span class="pe-nav-sub-content">Payment History</span>
-
-                        </a>
-                    </li>
-
-                    <li>
-                    <a href="/course-material" class="pe-nav-link"  >
-                            <span class="pe-nav-sub-content">Course Materials</span>
-                        </a>
-                    </li>
-
-                </ul>
             </li>
-
-             @endif
-
-
+            <li class="pe-slide pe-has-sub">
+                <a href="/student-payment-history" class="pe-nav-link" >
+                    <i class="bi bi-mortarboard pe-nav-icon"></i>
+                    <span class="pe-nav-content">Payment History</span>
+                </a>
+            </li>
+            @endcan
 
 
 

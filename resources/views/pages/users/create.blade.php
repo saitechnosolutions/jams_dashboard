@@ -33,4 +33,6 @@
     @include('pages.users.form', ['currentRole' => null])
 
 </div>
+</div>
+</main>
 @endsection

@@ -66,7 +66,7 @@
                                 </p>
                             </form>
                             <div class="text-center">
-                                <a href="/login">Already have an account</a>
+                                <a href="/">Already have an account</a>
                             </div>
                         </div>
                     </div>

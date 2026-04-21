@@ -211,6 +211,7 @@
             </div>
 
              @forelse($courses->course as $course)
+
       <div class="col-md-6 col-xl-6 col-xxl-6">
         <div class="card course-card overflow-hidden">
           <div class="card-body p-3">
@@ -218,7 +219,7 @@
             {{-- Thumbnail --}}
             <div class="position-relative">
               <img
-                src="{{ $course->thumbnail_url ?? 'https://jamsmarine.edu.in/wp-content/uploads/2025/12/BSC-1.jpg' }}"
+                src="{{ env('IMG_URL') }}/{{ $course->image_path ?? 'https://jamsmarine.edu.in/wp-content/uploads/2025/12/BSC-1.jpg' }}"
                 alt="{{ $course->name }}"
                 class="course-thumb">
             </div>
@@ -230,10 +231,23 @@
                   {{ $course->name }}
                 </h5>
                 <p class="fs-12 mb-0 text-danger fw-bold">
-                  Duration: <span class="fw-semibold text-body">{{ $course->duration ?? 'N/A' }}</span>
+                  Duration: <span class="fw-semibold text-body">{{ $course->duration ?? 'N/A' }} </span>  <br>
                 </p>
               </div>
-              <a href="application/create?course_id={{ $course->id }}" class="btn btn-primary btn-sm px-3">Apply</a>
+              @if($course->course_category_id == 1)
+                 <a href="application/create?course_id={{ $course->id }}" class="btn btn-primary btn-sm px-3"><i class="bi bi-plus-circle me-1"></i> Apply</a>
+                 @else
+                  <form action="{{ route('seafarer.create') }}" method="POST">
+            @csrf
+            <input type="hidden" name="course_id" value="{{ $course->id }}">
+            <button type="submit" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle me-1"></i> Apply
+            </button>
+        </form>
+
+
+              @endif
+
             </div>
 
             <hr class="my-3">
@@ -261,7 +275,8 @@
                 <span class="pill-icon d-block fs-16 mb-1">📋</span>
                 Documents
               </button>
-            </div>
+
+        </div>
 
           </div>
         </div>

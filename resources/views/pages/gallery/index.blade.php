@@ -4,6 +4,26 @@
 @section('title-sub', 'Dashboard')
 @section('pagetitle', 'Online Registered Students')
 @section('content')
+<style>
+     .pagination {
+    margin: 0;
+}
+
+.page-link {
+    padding: 6px 12px;
+}
+
+.card-footer {
+    gap: 10px;
+}
+
+@media (max-width: 768px) {
+    .card-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
 <div class="container-fluid px-4">
 
     {{-- Header --}}
@@ -190,14 +210,18 @@
         </div>
 
         {{-- Pagination --}}
-        @if($galleries->hasPages())
-            <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-2">
-                <small class="text-muted">
-                    Showing {{ $galleries->firstItem() }}–{{ $galleries->lastItem() }}
-                    of {{ $galleries->total() }}
-                </small>
-                {{ $galleries->withQueryString()->links() }}
-            </div>
+         @if($galleries->hasPages())
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center flex-wrap">
+
+    <small class="text-muted">
+        Showing {{ $galleries->firstItem() }}–{{ $galleries->lastItem() }} of {{ $galleries->total() }}
+    </small>
+
+    <div class="d-flex justify-content-end  w-md-auto">
+        {{ $galleries->withQueryString()->links('pagination::bootstrap-5') }}
+    </div>
+
+</div>
         @endif
 
     @endif
@@ -240,7 +264,7 @@
 </style>
 @endpush
 
-@push('scripts')
+@section('js')
 <script>
 // ── Delete confirm ─────────────────────────────────────────────
 function confirmDelete(url, title) {
@@ -282,5 +306,5 @@ document.querySelectorAll('.toggle-active').forEach(toggle => {
     });
 });
 </script>
-@endpush
+@endsection
 @endsection

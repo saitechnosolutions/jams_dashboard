@@ -222,7 +222,7 @@
     </div>
 </div>
 
-@push('scripts')
+@section('js')
 <script>
 function confirmDelete(url, title) {
     document.getElementById('deleteForm').action = url;
@@ -230,5 +230,5 @@ function confirmDelete(url, title) {
     new bootstrap.Modal(document.getElementById('deleteModal')).show();
 }
 </script>
-@endpush
+@endsection
 @endsection

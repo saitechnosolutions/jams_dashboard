@@ -82,6 +82,19 @@
         </script>
 
 
+    <script>
+function toggleDropdown() {
+    document.getElementById("dropdownMenu").classList.toggle("show");
+}
+
+/* Close when clicking outside */
+window.onclick = function(e) {
+    if (!e.target.closest('.dropdown')) {
+        document.getElementById("dropdownMenu").classList.remove("show");
+    }
+}
+</script>
+
 
 </body>
 

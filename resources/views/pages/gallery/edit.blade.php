@@ -38,7 +38,7 @@
         </div>
     @endif
 
-    @include('pages.gallery.form', ['gallery' => $gallery])
+    @include('pages.gallery.form', ['gallery' => $gallery, 'existingPhotos' => $existingPhotos])
 
 </div>
 </div>

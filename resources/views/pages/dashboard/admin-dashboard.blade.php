@@ -2,7 +2,7 @@
 
 @section('title', 'Dashboard | Jeyanthinathar Academy of Marine Studies')
 @section('title-sub', 'Dashboard')
-@section('pagetitle', 'Student Dashboard')
+{{--  @section('pagetitle', 'Student Dashboard')  --}}
 @section('content')
 
 @section('css')
@@ -42,7 +42,7 @@
             <a href="{{ route('application.index') }}" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-people me-1"></i> Applications
             </a>
-            <a href="{{ route('application.create') }}" class="btn btn-primary btn-sm">
+            <a href="/student-courses" class="btn btn-primary btn-sm">
                 <i class="bi bi-plus-lg me-1"></i> New Application
             </a>
         </div>
@@ -182,7 +182,7 @@
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-semibold">
                         <i class="bi bi-bar-chart-fill text-primary me-2"></i>
-                        Monthly Applications (Last 6 Months)
+                        Daily Applications (Last 7 Days)
                     </h6>
                 </div>
                 <div class="card-body">
@@ -613,10 +613,10 @@ const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
 new Chart(monthlyCtx, {
     type: 'bar',
     data: {
-        labels : @json(collect($monthlyData)->pluck('label')),
+        labels : @json(collect($dailyData)->pluck('label')),
         datasets: [{
             label          : 'Applications',
-            data           : @json(collect($monthlyData)->pluck('count')),
+            data           : @json(collect($dailyData)->pluck('count')),
             backgroundColor: 'rgba(13,110,253,.15)',
             borderColor    : 'rgba(13,110,253,.8)',
             borderWidth    : 2,

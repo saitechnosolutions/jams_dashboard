@@ -64,5 +64,7 @@ function initializeAppFeatures() {
     });
 }
 
+
+
 // Call the function to initialize features
 document.addEventListener("DOMContentLoaded", initializeAppFeatures);

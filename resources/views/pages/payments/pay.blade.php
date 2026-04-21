@@ -1,8 +1,8 @@
-<form method="POST" action="{{ route('ccavenue.pay') }}">
-    @csrf
-
-    <input type="hidden" name="course_id" value="{{ $courseId }}">
-    <input type="number" name="amount" placeholder="Amount">
-
-    <button type="submit">Pay Now</button>
+<form method="post" action="/pay" name="redirect">
+    {{--  <input type="hidden" name="encRequest" value="{{ $encRequest }}">  --}}
+    {{--  <input type="hidden" name="access_code" value="{{ $access_code }}">  --}}
 </form>
+
+<script>
+    document.redirect.submit();
+</script>

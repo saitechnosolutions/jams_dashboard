@@ -9,7 +9,7 @@
     <div class="card-body">
         <div class="row g-3">
 
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <label class="form-label fw-semibold">School Name <span class="text-danger">*</span></label>
                 <input type="text" name="tenth_school_name"
                        class="form-control @error('tenth_school_name') is-invalid @enderror"
@@ -27,7 +27,7 @@
                 @error('tenth_board') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
-            <div class="col-md-2">
+            <div class="col-md-4">
                 <label class="form-label fw-semibold">Year of Passing <span class="text-danger">*</span></label>
                 <input type="number" name="tenth_year_of_passing" min="1990" max="{{ date('Y') }}"
                        class="form-control @error('tenth_year_of_passing') is-invalid @enderror"
@@ -35,6 +35,8 @@
                        value="{{ old('tenth_year_of_passing', $a?->tenth_year_of_passing) }}">
                 @error('tenth_year_of_passing') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
+
+
 
             {{-- Overall marks --}}
             <div class="col-12"><hr class="my-1"><small class="text-muted fw-semibold text-uppercase" style="font-size:11px;letter-spacing:.5px;">Overall Marks</small></div>
@@ -65,7 +67,7 @@
                     <input type="number" name="tenth_percentage" min="0" max="100" step="0.01"
                            id="tenth_percentage"
                            class="form-control @error('tenth_percentage') is-invalid @enderror"
-                           placeholder="Auto-calculated"
+                           placeholder=""
                            value="{{ old('tenth_percentage', $a?->tenth_percentage) }}">
                     <span class="input-group-text">%</span>
                     @error('tenth_percentage') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -101,7 +103,7 @@
                     <input type="number" name="tenth_english_percentage" min="0" max="100" step="0.01"
                            id="tenth_eng_percentage"
                            class="form-control @error('tenth_english_percentage') is-invalid @enderror"
-                           placeholder="Auto-calculated"
+                           placeholder=""
                            value="{{ old('tenth_english_percentage', $a?->tenth_english_percentage) }}">
                     <span class="input-group-text">%</span>
                     @error('tenth_english_percentage') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -115,15 +117,16 @@
 {{-- 12th Standard --}}
 <div class="card shadow-sm">
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h6 class="mb-0 fw-semibold"><i class="bi bi-book-half text-primary me-2"></i>12th Standard Details</h6>
+        <h6 class="mb-0 fw-semibold"><i class="bi bi-book-half text-primary me-2"></i>Have you completed 12th standard?</h6>
         <div class="form-check form-switch mb-0">
             <input type="hidden" name="has_passed_12th" value="0">
+
             <input class="form-check-input" type="checkbox" name="has_passed_12th" value="1"
                    id="has_passed_12th"
                    {{ old('has_passed_12th', $a?->has_passed_12th) ? 'checked' : '' }}
                    onchange="toggle12th(this.checked)">
             <label class="form-check-label fw-semibold" for="has_passed_12th">
-                Have you Passed 12th Standard?
+                Yes, I have completed it
             </label>
         </div>
     </div>
@@ -157,6 +160,9 @@
                        value="{{ old('twelfth_year_of_passing', $a?->twelfth_year_of_passing) }}">
                 @error('twelfth_year_of_passing') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
+
+
+
 
             <div class="col-12"><hr class="my-1"><small class="text-muted fw-semibold text-uppercase" style="font-size:11px;letter-spacing:.5px;">Subject Marks (Physics + Chemistry + Maths)</small></div>
 
@@ -237,7 +243,33 @@
     </div>
 </div>
 
-@push('scripts')
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h6 class="mb-0 fw-semibold"><i class="bi bi-book text-primary me-2"></i>IMU CET Details</h6>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+
+
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">IMU CET Rank</label>
+                <input type="number" name="imect_rank"
+                       class="form-control @error('imect_rank') is-invalid @enderror"
+                       placeholder="IMUCET"
+                       value="{{ old('imect_rank', $a?->imect_rank) }}">
+                @error('imect_rank') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+
+
+
+
+
+        </div>
+    </div>
+</div>
+
+@section('js')
 <script>
 function toggle12th(show) {
     document.getElementById('twelfth_fields').style.display = show ? '' : 'none';
@@ -276,4 +308,4 @@ function calcPct(prefix) {
     document.querySelector(`[name="${n}"]`)?.addEventListener('input', () => calcPct('twelfth'));
 });
 </script>
-@endpush
+@endsection

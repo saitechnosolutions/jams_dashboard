@@ -19,7 +19,11 @@ class Course extends Model
         'duration',
         'is_active',
         'sort_order',
-        'course_category_id'
+        'course_category_id',
+        'per_batch_count',
+        'image_path',
+        'non_sponsored_fees',
+        'sponsored_fees'
     ];
 
     protected $casts = [
@@ -62,9 +66,19 @@ class Course extends Model
         return $this->hasMany(CourseLaboratories::class)->orderBy('sort_order');
     }
 
+    public function rulesAndRegulations()
+    {
+        return $this->hasMany(RulesAndRegulations::class);
+    }
+
     public function documents()
     {
         return $this->hasMany(CourseDocument::class)->orderBy('sort_order');
+    }
+
+    public function courseCategory()
+    {
+        return $this->belongsTo(CourseCategory::class, 'course_id', 'id');
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────

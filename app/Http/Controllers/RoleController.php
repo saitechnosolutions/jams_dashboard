@@ -79,6 +79,7 @@ class RoleController extends Controller
     // ── Update ────────────────────────────────────────────────────────────────
    public function update(Request $request, Role $role)
 {
+
     $request->validate([
         'name'          => 'required|string|max:100|unique:roles,name,' . $role->id,
         'permissions'   => 'nullable|array',

@@ -60,24 +60,27 @@
                 @endphp
                 <div class="col-auto">
                     <div class="form-check d-flex align-items-center gap-0 m-0">
-                        <input class="form-check-input perm-checkbox module-{{ $module }} visually-hidden"
-                               type="checkbox"
-                               name="permissions[]"
-                               value="{{ $perm->id }}"
-                               id="perm_{{ $perm->id }}"
-                               {{ in_array($perm->id, $assignedIds) ? 'checked' : '' }}>
-                        <label class="form-check-label" for="perm_{{ $perm->id }}">
-                            <span class="badge border cursor-pointer
-                                         {{ in_array($perm->id, $assignedIds)
-                                             ? 'bg-'.$ac.' text-white'
-                                             : 'bg-'.$ac.'-subtle text-'.$ac.' border-'.$ac.'-subtle' }}"
-                                  id="badge_{{ $perm->id }}"
-                                  style="font-size:12px; cursor:pointer; transition:.15s; user-select:none;"
-                                  onclick="togglePerm({{ $perm->id }}, '{{ $ac }}')">
-                                {{ $action }}
-                            </span>
-                        </label>
-                    </div>
+
+    <input class="form-check-input perm-checkbox module-{{ $module }}"
+           type="checkbox"
+           name="permissions[]"
+           value="{{ $perm->id }}"
+           id="perm_{{ $perm->id }}"
+           {{ in_array($perm->id, $assignedIds) ? 'checked' : '' }}
+           onchange="togglePerm({{ $perm->id }}, '{{ $ac }}')">
+
+    <label class="form-check-label" for="perm_{{ $perm->id }}">
+        <span class="badge border
+                     {{ in_array($perm->id, $assignedIds)
+                         ? 'bg-'.$ac.' text-white'
+                         : 'bg-'.$ac.'-subtle text-'.$ac.' border-'.$ac.'-subtle' }}"
+              id="badge_{{ $perm->id }}"
+              style="font-size:12px; cursor:pointer;">
+            {{ $action }}
+        </span>
+    </label>
+
+</div>
                 </div>
                 @endforeach
             </div>
@@ -94,12 +97,27 @@
 </div>
 
 @section('js')
+
 <script>
 // Toggle a single permission badge
-function togglePerm(id, color) {
+{{--  function togglePerm(id, color) {
+    alert("checked");
     const cb    = document.getElementById('perm_' + id);
     const badge = document.getElementById('badge_' + id);
     cb.checked  = !cb.checked;
+
+    if (cb.checked) {
+        badge.classList.remove('bg-' + color + '-subtle', 'text-' + color, 'border-' + color + '-subtle');
+        badge.classList.add('bg-' + color, 'text-white');
+    } else {
+        badge.classList.remove('bg-' + color, 'text-white');
+        badge.classList.add('bg-' + color + '-subtle', 'text-' + color, 'border-' + color + '-subtle');
+    }
+}  --}}
+
+function togglePerm(id, color) {
+    const cb    = document.getElementById('perm_' + id);
+    const badge = document.getElementById('badge_' + id);
 
     if (cb.checked) {
         badge.classList.remove('bg-' + color + '-subtle', 'text-' + color, 'border-' + color + '-subtle');
@@ -112,6 +130,7 @@ function togglePerm(id, color) {
 
 // Select / deselect all permissions
 function selectAll() {
+
     document.querySelectorAll('.perm-checkbox').forEach(cb => {
         if (!cb.checked) cb.closest('label').previousElementSibling.click()
             || cb.closest('.form-check').querySelector('label').click();
@@ -130,6 +149,7 @@ function deselectAll() {
 
 // Select / deselect by module
 function selectModule(module) {
+    alert("clicked");
     document.querySelectorAll('.module-' + module).forEach(cb => {
         if (!cb.checked) {
             const badge = document.getElementById('badge_' + cb.value);

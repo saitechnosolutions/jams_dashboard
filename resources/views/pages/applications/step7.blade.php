@@ -72,6 +72,66 @@
             <div class="text-danger small mt-1">{{ $message }}</div>
         @enderror
 
+         <div class="form-check @error('terms_and_confitions') is-invalid @enderror">
+            <input type="hidden" name="terms_and_confitions" value="0">
+            <input class="form-check-input @error('terms_and_confitions') is-invalid @enderror"
+                   type="checkbox" name="terms_and_confitions" value="1"
+                   id="terms_and_confitions"
+                   {{ old('terms_and_confitions', $a?->terms_and_confitions) ? 'checked' : '' }}>
+            <label class="form-check-label fw-semibold" for="terms_and_confitions">
+                I/We have read Terms and Conditions <a href="{{ env('WEB_URL') . '/terms-and-conditions' }}">Click</a>
+                <span class="text-danger">*</span>
+            </label>
+        </div>
+        @error('terms_and_confitions')
+            <div class="text-danger small mt-1">{{ $message }}</div>
+        @enderror
+
+         <div class="form-check @error('privacy_policy') is-invalid @enderror">
+            <input type="hidden" name="privacy_policy" value="0">
+            <input class="form-check-input @error('privacy_policy') is-invalid @enderror"
+                   type="checkbox" name="privacy_policy" value="1"
+                   id="privacy_policy"
+                   {{ old('privacy_policy', $a?->privacy_policy) ? 'checked' : '' }}>
+            <label class="form-check-label fw-semibold" for="privacy_policy">
+                I/We have read Privacy Policy <a href="{{ env('WEB_URL') . '/privacy-policy' }}">Click</a>
+                <span class="text-danger">*</span>
+            </label>
+        </div>
+        @error('privacy_policy')
+            <div class="text-danger small mt-1">{{ $message }}</div>
+        @enderror
+
+         <div class="form-check @error('return_policy') is-invalid @enderror">
+            <input type="hidden" name="return_policy" value="0">
+            <input class="form-check-input @error('return_policy') is-invalid @enderror"
+                   type="checkbox" name="return_policy" value="1"
+                   id="return_policy"
+                   {{ old('return_policy', $a?->return_policy) ? 'checked' : '' }}>
+            <label class="form-check-label fw-semibold" for="return_policy">
+                I/We have read Return Policy <a href="{{ env('WEB_URL') . '/return-policy' }}">Click</a>
+                <span class="text-danger">*</span>
+            </label>
+        </div>
+        @error('return_policy')
+            <div class="text-danger small mt-1">{{ $message }}</div>
+        @enderror
+
+        <div class="form-check @error('rules_and_regulations') is-invalid @enderror">
+            <input type="hidden" name="rules_and_regulations" value="0">
+            <input class="form-check-input @error('rules_and_regulations') is-invalid @enderror"
+                   type="checkbox" name="rules_and_regulations" value="1"
+                   id="rules_and_regulations"
+                   {{ old('rules_and_regulations', $a?->rules_and_regulations) ? 'checked' : '' }}>
+            <label class="form-check-label fw-semibold" for="rules_and_regulations">
+                I/We have read Rules and Regulations <a href="{{ env('WEB_URL') . '/rules-and-regulations' }}">Click</a>
+                <span class="text-danger">*</span>
+            </label>
+        </div>
+        @error('rules_and_regulations')
+            <div class="text-danger small mt-1">{{ $message }}</div>
+        @enderror
+
         <div class="alert alert-info mt-4 mb-0 d-flex align-items-start gap-2">
             <i class="bi bi-info-circle-fill flex-shrink-0 mt-1"></i>
             <div>

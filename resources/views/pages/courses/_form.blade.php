@@ -1,4 +1,4 @@
-{{-- resources/views/admin/courses/_form.blade.php --}}
+{{-- resources/views/pages/courses/_form.blade.php --}}
 {{--
     Variables expected:
         $course  – Course model instance (empty for create, populated for edit)
@@ -8,7 +8,6 @@
 
 @php
     $isEdit = isset($course) && $course->exists;
-
 @endphp
 
 <form action="{{ $action }}" method="POST" enctype="multipart/form-data" id="courseForm">
@@ -23,32 +22,40 @@
         <div class="card-body">
 
             <div class="row">
-                 <div class="col-md-4 mb-3">
+                <div class="col-md-4 mb-3">
                     <label class="form-label fw-semibold">Course Category</label>
                     <select class="form-select" name="course_category_id">
                         <option>-- Choose Course Category --</option>
                         @if($courseCategory = App\Models\CourseCategory::get())
                             @foreach ($courseCategory as $category)
-                                <option value="{{ $category->id }}">{{ $category->category_name }}</option>
+                                <option value="{{ $category->id }}"
+                                    @if($category->id == $course->course_category_id) selected @endif>
+                                    {{ $category->category_name }}
+                                </option>
                             @endforeach
                         @endif
                     </select>
-
                 </div>
 
-                 {{-- Course Name --}}
-            <div class="col-md-8 mb-3">
-                <label class="form-label fw-semibold">Course Name <span class="text-danger">*</span></label>
-                <input type="text" name="name" class="form-control @error('name') is-invalid @enderror"
-                    value="{{ old('name', $course->name ?? '') }}" placeholder="e.g. B.Sc Nautical Science" required>
-                @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-semibold">Course Name <span class="text-danger">*</span></label>
+                    <input type="text" name="name"
+                        class="form-control @error('name') is-invalid @enderror"
+                        value="{{ old('name', $course->name ?? '') }}"
+                        placeholder="e.g. B.Sc Nautical Science" required>
+                    @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-semibold">Per Batch Count <span class="text-danger">*</span></label>
+                    <input type="number" name="per_batch_count"
+                        class="form-control @error('per_batch_count') is-invalid @enderror"
+                        value="{{ old('per_batch_count', $course->per_batch_count ?? '') }}"
+                        placeholder="e.g. 30" required>
+                    @error('per_batch_count') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
             </div>
-            </div>
 
-
-
-
-            {{-- Short Description --}}
             <div class="mb-3">
                 <label class="form-label fw-semibold">Short Description <span class="text-danger">*</span></label>
                 <textarea name="short_description" rows="4"
@@ -57,22 +64,34 @@
                 @error('short_description') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
-            {{-- Duration --}}
             <div class="row">
+                <div class="mb-3 col-md-4">
+                    <label class="form-label fw-semibold">Course Image</label>
+                    <input type="file" name="image_path"
+                        class="form-control @error('image_path') is-invalid @enderror">
+                    @error('image_path') <div class="invalid-feedback">{{ $message }}</div> @enderror
+
+                    @if($isEdit && $course->image_path)
+                        <div class="mt-2">
+                            <img src="{{ asset('storage/' . $course->image_path) }}"
+                                alt="Current Image" class="img-thumbnail" style="max-height:80px;">
+                        </div>
+                    @endif
+                </div>
+
                 <div class="col-md-4 mb-3">
                     <label class="form-label fw-semibold">Duration</label>
                     <input type="text" name="duration" class="form-control"
-                        value="{{ old('duration', $course->duration ?? '') }}" placeholder="e.g. 3 Years">
+                        value="{{ old('duration', $course->duration ?? '') }}"
+                        placeholder="e.g. 3 Years">
                 </div>
 
-                {{-- Sort Order --}}
                 <div class="col-md-4 mb-3">
                     <label class="form-label fw-semibold">Sort Order</label>
                     <input type="number" name="sort_order" class="form-control" min="0"
                         value="{{ old('sort_order', $course->sort_order ?? 0) }}">
                 </div>
 
-                {{-- Status --}}
                 <div class="col-md-4 mb-3">
                     <label class="form-label fw-semibold d-block">Status</label>
                     <div class="form-check form-switch mt-2">
@@ -82,27 +101,44 @@
                         <label class="form-check-label" for="isActive">Active</label>
                     </div>
                 </div>
-            </div>
 
-            {{-- E-Brochure --}}
-            <div class="mb-3">
-                <label class="form-label fw-semibold">E-Brochure (PDF, max 5 MB)</label>
-                <input type="file" name="ebrochure" accept=".pdf"
-                    class="form-control @error('ebrochure') is-invalid @enderror">
-                @error('ebrochure') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                <div class="mb-3 col-md-4">
+                    <label class="form-label fw-semibold">E-Brochure (PDF, max 5 MB)</label>
+                    <input type="file" name="ebrochure" accept=".pdf"
+                        class="form-control @error('ebrochure') is-invalid @enderror">
+                    @error('ebrochure') <div class="invalid-feedback">{{ $message }}</div> @enderror
 
-                @if($isEdit && $course->ebrochure_path)
-                    <div class="mt-2 d-flex align-items-center gap-3">
-                        <a href="{{ $course->ebrochure_url }}" target="_blank" class="btn btn-sm btn-outline-danger">
-                            📄 View Current Brochure
-                        </a>
-                        <form action="{{ route('admin.courses.ebrochure.remove', $course) }}" method="POST"
-                            onsubmit="return confirm('Remove the current brochure?')" class="d-inline">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-sm btn-outline-secondary">✕ Remove</button>
-                        </form>
-                    </div>
-                @endif
+                    @if($isEdit && $course->ebrochure_path)
+                        <div class="mt-2 d-flex align-items-center gap-3">
+                            <a href="{{ $course->ebrochure_url }}" target="_blank"
+                                class="btn btn-sm btn-outline-danger">
+                                📄 View Current Brochure
+                            </a>
+                            <form action="{{ route('admin.courses.ebrochure.remove', $course) }}"
+                                method="POST"
+                                onsubmit="return confirm('Remove the current brochure?')"
+                                class="d-inline">
+                                @csrf @method('DELETE')
+                                <button class="btn btn-sm btn-outline-secondary">✕ Remove</button>
+                            </form>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-semibold">Non Sponsord Course Fees</label>
+                    <input type="text" name="non_sponsored_fees" class="form-control"
+                        value="{{ old('non_sponsored_fees', $course->non_sponsored_fees ?? '') }}"
+                        placeholder="e.g. 0.00">
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-semibold">Sponsord Course Fees</label>
+                    <input type="text" name="sponsored_fees" class="form-control"
+                        value="{{ old('sponsored_fees', $course->sponsored_fees ?? '') }}"
+                        placeholder="e.g. 0.00">
+                </div>
+
             </div>
 
         </div>
@@ -115,6 +151,7 @@
         <div class="card-header bg-success text-white fw-bold">📅 Next Batch Details</div>
         <div class="card-body">
             <div id="batchRows">
+                {{-- FIX #2: $batches is only used here, not re-declared later --}}
                 @php $batches = old('batches', $isEdit ? $course->batches->toArray() : []); @endphp
                 @foreach($batches as $i => $batch)
                 <div class="row g-2 mb-2 batch-row">
@@ -129,12 +166,14 @@
                             value="{{ $batch['value'] ?? '' }}">
                     </div>
                     <div class="col-md-2">
-                        <button type="button" class="btn btn-outline-danger w-100" onclick="removeRow(this)">✕ Remove</button>
+                        <button type="button" class="btn btn-outline-danger w-100"
+                            onclick="removeRow(this)">✕ Remove</button>
                     </div>
                 </div>
                 @endforeach
             </div>
-            <button type="button" class="btn btn-sm btn-success mt-2" onclick="addRow('batchRows', batchRowTemplate)">
+            <button type="button" class="btn btn-sm btn-success mt-2"
+                onclick="addRow('batchRows', batchRowTemplate)">
                 + Add Batch Row
             </button>
         </div>
@@ -164,13 +203,15 @@
                                 placeholder="Details...">{{ $item['description'] ?? '' }}</textarea>
                         </div>
                         <div class="col-md-1 d-flex align-items-end">
-                            <button type="button" class="btn btn-outline-danger w-100" onclick="removeRow(this)">✕</button>
+                            <button type="button" class="btn btn-outline-danger w-100"
+                                onclick="removeRow(this)">✕</button>
                         </div>
                     </div>
                 </div>
                 @endforeach
             </div>
-            <button type="button" class="btn btn-sm btn-warning mt-2" onclick="addRow('eligibilityRows', eligibilityRowTemplate)">
+            <button type="button" class="btn btn-sm btn-warning mt-2"
+                onclick="addRow('eligibilityRows', eligibilityRowTemplate)">
                 + Add Eligibility
             </button>
         </div>
@@ -212,12 +253,14 @@
                             value="{{ $fee['fee_note'] ?? '' }}">
                     </div>
                     <div class="col-md-1">
-                        <button type="button" class="btn btn-outline-danger w-100" onclick="removeRow(this)">✕</button>
+                        <button type="button" class="btn btn-outline-danger w-100"
+                            onclick="removeRow(this)">✕</button>
                     </div>
                 </div>
                 @endforeach
             </div>
-            <button type="button" class="btn btn-sm btn-info text-white mt-2" onclick="addRow('feesRows', feesRowTemplate)">
+            <button type="button" class="btn btn-sm btn-info text-white mt-2"
+                onclick="addRow('feesRows', feesRowTemplate)">
                 + Add Fee Row
             </button>
         </div>
@@ -244,12 +287,14 @@
                             placeholder="Description (optional)">{{ $area['description'] ?? '' }}</textarea>
                     </div>
                     <div class="col-md-1">
-                        <button type="button" class="btn btn-outline-danger w-100" onclick="removeRow(this)">✕</button>
+                        <button type="button" class="btn btn-outline-danger w-100"
+                            onclick="removeRow(this)">✕</button>
                     </div>
                 </div>
                 @endforeach
             </div>
-            <button type="button" class="btn btn-sm btn-secondary mt-2" onclick="addRow('studyRows', studyRowTemplate)">
+            <button type="button" class="btn btn-sm btn-secondary mt-2"
+                onclick="addRow('studyRows', studyRowTemplate)">
                 + Add Study Area
             </button>
         </div>
@@ -276,12 +321,14 @@
                             placeholder="Description (optional)">{{ $lab['description'] ?? '' }}</textarea>
                     </div>
                     <div class="col-md-1">
-                        <button type="button" class="btn btn-outline-danger w-100" onclick="removeRow(this)">✕</button>
+                        <button type="button" class="btn btn-outline-danger w-100"
+                            onclick="removeRow(this)">✕</button>
                     </div>
                 </div>
                 @endforeach
             </div>
-            <button type="button" class="btn btn-sm btn-dark mt-2" onclick="addRow('labRows', labRowTemplate)">
+            <button type="button" class="btn btn-sm btn-dark mt-2"
+                onclick="addRow('labRows', labRowTemplate)">
                 + Add Laboratory
             </button>
         </div>
@@ -316,13 +363,47 @@
                         </div>
                     </div>
                     <div class="col-md-2">
-                        <button type="button" class="btn btn-outline-danger w-100" onclick="removeRow(this)">✕ Remove</button>
+                        <button type="button" class="btn btn-outline-danger w-100"
+                            onclick="removeRow(this)">✕ Remove</button>
                     </div>
                 </div>
                 @endforeach
             </div>
-            <button type="button" class="btn btn-sm btn-danger mt-2" onclick="addRow('docRows', docRowTemplate)">
+            <button type="button" class="btn btn-sm btn-danger mt-2"
+                onclick="addRow('docRows', docRowTemplate)">
                 + Add Document
+            </button>
+        </div>
+    </div>
+
+    {{-- ══════════════════════════════════════════════════════════════════════
+         SECTION 8 – Rules & Regulations
+         FIX #2: Uses its own $rules variable (was incorrectly reusing $batches)
+         FIX #2: Field names are rules[n][label] (were wrongly batches[n][label])
+    ══════════════════════════════════════════════════════════════════════════ --}}
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-success text-white fw-bold">📜 Rules & Regulations</div>
+        <div class="card-body">
+            <div id="rulesRows">
+                @php $rules = old('rulesAndRegulations', $isEdit ? $course->rulesAndRegulations->toArray() : []); @endphp
+                @foreach($rules as $i => $rule)
+                <div class="row g-2 mb-2 rules-row">
+                    <div class="col-md-10">
+                        <input type="text" name="rules[{{ $i }}][rules]"
+                            class="form-control" placeholder="Rule text"
+                            value="{{ $rule['rules'] ?? '' }}">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-outline-danger w-100"
+                            onclick="removeRow(this)">✕ Remove</button>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+            <button type="button" class="btn btn-sm btn-success mt-2"
+                onclick="addRow('rulesRows', rulesRowTemplate)">
+                + Add Rule
             </button>
         </div>
     </div>
@@ -341,14 +422,18 @@
      JS – Dynamic repeater rows
 ══════════════════════════════════════════════════════════════════════════════ --}}
 <script>
-let batchIdx     = {{ count($batches ?? []) }};
+// FIX #3: Each section has its own dedicated counter variable
+// FIX #5: rulesIdx was missing entirely — now declared
+let batchIdx       = {{ count($batches ?? []) }};
 let eligibilityIdx = {{ count($eligibilities ?? []) }};
-let feesIdx      = {{ count($fees ?? []) }};
-let studyIdx     = {{ count($studyAreas ?? []) }};
-let labIdx       = {{ count($labs ?? []) }};
-let docIdx       = {{ count($documents ?? []) }};
+let feesIdx        = {{ count($fees ?? []) }};
+let studyIdx       = {{ count($studyAreas ?? []) }};
+let labIdx         = {{ count($labs ?? []) }};
+let docIdx         = {{ count($documents ?? []) }};
+let rulesIdx       = {{ count($rules ?? []) }};   // FIX #5: was missing
 
 // Templates -----------------------------------------------------------------
+
 function batchRowTemplate(i) {
     return `<div class="row g-2 mb-2 batch-row">
         <div class="col-md-5">
@@ -356,6 +441,18 @@ function batchRowTemplate(i) {
         </div>
         <div class="col-md-5">
             <input type="text" name="batches[${i}][value]" class="form-control" placeholder="Value (e.g. 24 - May - 2026)">
+        </div>
+        <div class="col-md-2">
+            <button type="button" class="btn btn-outline-danger w-100" onclick="removeRow(this)">✕ Remove</button>
+        </div>
+    </div>`;
+}
+
+// FIX #2: rulesRowTemplate now uses rules[n][label] — not batches[n][label]
+function rulesRowTemplate(i) {
+    return `<div class="row g-2 mb-2 rules-row">
+        <div class="col-md-10">
+            <input type="text" name="rules[${i}][rules]" class="form-control" placeholder="Rule text">
         </div>
         <div class="col-md-2">
             <button type="button" class="btn btn-outline-danger w-100" onclick="removeRow(this)">✕ Remove</button>
@@ -452,14 +549,15 @@ function docRowTemplate(i) {
     </div>`;
 }
 
-// Counters map
+// FIX #3 & #4: Every container has its own counter; no duplicates
 const counters = {
-    batchRows: () => batchIdx++,
+    batchRows:       () => batchIdx++,
+    rulesRows:       () => rulesIdx++,   // FIX #3: was sharing batchIdx; FIX #4: was duplicated
     eligibilityRows: () => eligibilityIdx++,
-    feesRows: () => feesIdx++,
-    studyRows: () => studyIdx++,
-    labRows: () => labIdx++,
-    docRows: () => docIdx++,
+    feesRows:        () => feesIdx++,
+    studyRows:       () => studyIdx++,
+    labRows:         () => labIdx++,
+    docRows:         () => docIdx++,
 };
 
 function addRow(containerId, templateFn) {
@@ -469,6 +567,6 @@ function addRow(containerId, templateFn) {
 }
 
 function removeRow(btn) {
-    btn.closest('[class$="-row"], .eligibility-row, .doc-row').remove();
+    btn.closest('.batch-row, .rules-row, .eligibility-row, .fees-row, .study-row, .lab-row, .doc-row').remove();
 }
 </script>

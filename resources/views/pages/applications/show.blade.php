@@ -19,14 +19,17 @@
                   action="{{ route('application.status', $application) }}"
                   class="d-flex gap-2 align-items-center">
                 @csrf @method('PATCH')
-                <select name="status" class="form-select form-select-sm" style="width:160px;">
+                <select name="status" class="form-select form-select-sm" style="width:160px;" @if($application->status == 'approved') disabled @endif>
                     @foreach(['draft','submitted','under_review','approved','rejected'] as $st)
                         <option value="{{ $st }}" {{ $application->status == $st ? 'selected' : '' }}>
                             {{ ucfirst(str_replace('_',' ',$st)) }}
                         </option>
                     @endforeach
                 </select>
-                <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                @if($application->status != 'approved')
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                @endif
+
             </form>
             @endif
 
@@ -72,8 +75,7 @@
                     <div class="row g-3">
                         @foreach([
                             ['Course','course.name','ID: '.$application->course_id],
-                            ['Admission Fees','admission_fees','—'],
-                            ['Duration','duration','—'],
+
                         ] as [$lbl,$key,$fallback])
                         <div class="col-md-3">
                             <div class="small text-muted">{{ $lbl }}</div>
@@ -89,6 +91,27 @@
                             </div>
                         </div>
                         @endforeach
+
+                        <div class="col-md-3">
+                            <div class="small text-muted">Course Fees</div>
+                            <div class="fw-semibold">
+
+                                @if ($application?->batch?->batch_type == 'sponsored_course')
+                                    {{ $application?->course?->sponsored_fees }} <span style="font-size:10px">@if ($application->course->course_category_id == 1) (Sponsored) @endif </span>
+                                    @else
+                                    {{ $application?->course?->non_sponsored_fees }} <span style="font-size:10px">@if ($application->course->course_category_id == 1) (Non Sponsored) @endif </span>
+                                @endif
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="small text-muted">Admission Fees</div>
+                            <div class="fw-semibold">
+                                1000.00
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -211,6 +234,23 @@
                         @endforeach
                     </div>
                     @endif
+
+                     @if($application->degree_college_qualification)
+                    <hr>
+                    <p class="fw-semibold text-muted small text-uppercase mb-2" style="letter-spacing:.5px;">Degree</p>
+                    <div class="row g-2">
+                        @foreach([
+                            ['Degree','degree_college_qualification'],['College / Instituition','degree_college_institution'],
+                            ['Department Name','degree_department_name'],['Board','degree_college_board'],
+                            ['Year','degree_college_year_of_passing']
+                        ] as [$lbl,$key])
+                        <div class="col-md-4 col-6">
+                            <div class="small text-muted">{{ $lbl }}</div>
+                            <div class="fw-semibold">{{ $application->$key ?: '—' }}{{ str_contains($lbl,'%') && $application->$key ? '%' : '' }}</div>
+                        </div>
+                        @endforeach
+                    </div>
+                    @endif
                 </div>
             </div>
 
@@ -254,6 +294,12 @@
                             'doc_community_certificate'=> 'Community Certificate',
                             'doc_birth_certificate'    => 'Birth Certificate',
                             'doc_medical_fitness'      => 'Medical Fitness',
+                            'doc_passport'      => 'Passport',
+                            'doc_signature'      => 'Signature',
+                            'doc_imect_rank_card'      => 'IMECT Rank Card',
+                            'doc_degree_overall_marksheet_and_certificate'      => 'Degree Overall Marksheet and Certificate',
+                            'doc_iti_overall_marksheet_and_certificate'      => 'ITI Overall Marksheet and Certificate',
+                            'doc_iti_overall_marksheet_and_certificate'      => 'ITI Overall Marksheet and Certificate'
                         ];
                     @endphp
                     @foreach($docs as $field => $label)
@@ -287,6 +333,18 @@
                     <li class="list-group-item d-flex justify-content-between py-2">
                         <span class="small">Parent/Guardian Declaration</span>
                         <i class="bi {{ $application->parent_declaration ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-danger' }}"></i>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between py-2">
+                        <span class="small">Terms & Conditions</span>
+                        <i class="bi {{ $application->terms_and_confitions ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-danger' }}"></i>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between py-2">
+                        <span class="small">Privacy Policy</span>
+                        <i class="bi {{ $application->privacy_policy ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-danger' }}"></i>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between py-2">
+                        <span class="small">Return Policy</span>
+                        <i class="bi {{ $application->return_policy ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-danger' }}"></i>
                     </li>
                 </ul>
             </div>

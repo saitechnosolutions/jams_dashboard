@@ -24,7 +24,22 @@ class DashboardController extends Controller
 
     public function index()
     {
-        return view('pages.dashboard.admin-dashboard');
+         $role = Auth::user()->roles->first();
+
+
+         if($role->name == 'super admin')
+            {
+            return redirect('admin/admin-dashboard');
+            }
+            else
+                {
+                    return redirect('student/student-dashboard');
+                }
+        //     else
+        //     {
+
+        //     }
+        // return view('pages.dashboard.admin-dashboard');
     }
 
     public function studentDashboard(Request $request)
@@ -32,20 +47,19 @@ class DashboardController extends Controller
 
    $student = Auth::user();
 
-        // ── All applications for this student ─────────────────────────────────
+
         $applications = StudentApplication::where('student_id', $student->id)
-                            ->with(['course'])
+                            ->with(['course', 'course.courseCategory'])
                             ->latest()
                             ->get();
 
-        // ── Active / selected application (tab switching) ─────────────────────
-        // Student can switch between applications via ?app_id=xx
+
         $selectedId  = $request->query('app_id');
         $application = $selectedId
             ? $applications->firstWhere('id', $selectedId)
             : $applications->first();
 
-        // ── Per-application: profile completion ───────────────────────────────
+
         $profileFields = [
             'first_name', 'last_name', 'date_of_birth', 'gender',
             'whatsapp_number', 'email', 'present_address',
@@ -202,55 +216,201 @@ class DashboardController extends Controller
 
     }
 
+//     public function adminDashboard()
+//     {
+//         // ── Application Stats ─────────────────────────────────────────────────
+
+//              $role = Auth::user()->roles->first(); // if using Spatie
+//             $roleName = $role ? $role->name : null;
+
+
+//         if($roleName == 'agent')
+//             {
+
+//             }
+
+//         $appStats = [
+//             'total'        => StudentApplication::count(),
+//             'draft'        => StudentApplication::where('status', 'draft')->count(),
+//             'submitted'    => StudentApplication::where('status', 'submitted')->count(),
+//             'under_review' => StudentApplication::where('status', 'under_review')->count(),
+//             'approved'     => StudentApplication::where('status', 'approved')->count(),
+//             'rejected'     => StudentApplication::where('status', 'rejected')->count(),
+//             'today'        => StudentApplication::whereDate('created_at', today())->count(),
+//             'this_week'    => StudentApplication::whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
+//             'this_month'   => StudentApplication::whereMonth('created_at', now()->month)
+//                                                  ->whereYear('created_at', now()->year)->count(),
+//         ];
+
+//         // ── Content Stats ─────────────────────────────────────────────────────
+//         $contentStats = [
+//             'news_total'      => News::count(),
+//             'news_active'     => News::where('status', 'active')->count(),
+//             'gallery_total'   => Gallery::count(),
+//             'gallery_active'  => Gallery::where('is_active', true)->count(),
+//             'students_total'  => User::count(),   // adjust role filter if needed
+//         ];
+
+//         // ── Applications by Course ────────────────────────────────────────────
+//         $byCourse = StudentApplication::select('course_id', DB::raw('count(*) as total'))
+//                         ->with('course')
+//                         ->groupBy('course_id')
+//                         ->orderByDesc('total')
+//                         ->take(6)
+//                         ->get();
+
+
+
+//         $dailyData = [];
+
+// for ($i = 6; $i >= 0; $i--) {
+//     $date = now()->subDays($i);
+
+//     $dailyData[] = [
+//         'label' => $date->format('d M'), // example: 18 Mar
+//         'count' => StudentApplication::whereDate('created_at', $date->toDateString())
+//                                      ->count(),
+//     ];
+// }
+
+
+
+//         // ── Status Distribution (for donut chart) ─────────────────────────────
+//         $statusDistribution = [
+//             ['label' => 'Draft',        'count' => $appStats['draft'],        'color' => '#6c757d'],
+//             ['label' => 'Submitted',    'count' => $appStats['submitted'],    'color' => '#0dcaf0'],
+//             ['label' => 'Under Review', 'count' => $appStats['under_review'], 'color' => '#ffc107'],
+//             ['label' => 'Approved',     'count' => $appStats['approved'],     'color' => '#198754'],
+//             ['label' => 'Rejected',     'count' => $appStats['rejected'],     'color' => '#dc3545'],
+//         ];
+
+//         // ── Recent Applications ───────────────────────────────────────────────
+//         $recentApplications = StudentApplication::with(['course'])
+//                                   ->latest()
+//                                   ->take(8)
+//                                   ->get();
+
+//         // ── Recent News ───────────────────────────────────────────────────────
+//         $recentNews = News::latest()->take(5)->get();
+
+//         // ── Applications needing action ───────────────────────────────────────
+//         $pendingReview = StudentApplication::where('status', 'submitted')
+//                              ->with(['course'])
+//                              ->latest()
+//                              ->take(5)
+//                              ->get();
+
+//         // ── Gender breakdown ──────────────────────────────────────────────────
+//         $genderBreakdown = StudentApplication::select('gender', DB::raw('count(*) as total'))
+//                                ->whereNotNull('gender')
+//                                ->groupBy('gender')
+//                                ->pluck('total', 'gender');
+
+//         // ── Community breakdown ───────────────────────────────────────────────
+//         $communityBreakdown = StudentApplication::select('community', DB::raw('count(*) as total'))
+//                                   ->whereNotNull('community')
+//                                   ->groupBy('community')
+//                                   ->orderByDesc('total')
+//                                   ->take(5)
+//                                   ->pluck('total', 'community');
+
+//         return view('pages.dashboard.admin-dashboard', compact(
+//             'appStats',
+//             'contentStats',
+//             'byCourse',
+//             // 'monthlyData',
+//             'dailyData',
+//             'statusDistribution',
+//             'recentApplications',
+//             'recentNews',
+//             'pendingReview',
+//             'genderBreakdown',
+//             'communityBreakdown'
+//         ));
+//     }
+
+
     public function adminDashboard()
-    {
-        // ── Application Stats ─────────────────────────────────────────────────
-        $appStats = [
-            'total'        => StudentApplication::count(),
-            'draft'        => StudentApplication::where('status', 'draft')->count(),
-            'submitted'    => StudentApplication::where('status', 'submitted')->count(),
-            'under_review' => StudentApplication::where('status', 'under_review')->count(),
-            'approved'     => StudentApplication::where('status', 'approved')->count(),
-            'rejected'     => StudentApplication::where('status', 'rejected')->count(),
-            'today'        => StudentApplication::whereDate('created_at', today())->count(),
-            'this_week'    => StudentApplication::whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
-            'this_month'   => StudentApplication::whereMonth('created_at', now()->month)
-                                                 ->whereYear('created_at', now()->year)->count(),
+{
+    $role = Auth::user()->roles->first();
+    $roleName = $role ? $role->name : null;
+
+    // ✅ Set agent condition
+    $agentId = ($roleName == 'agent') ? Auth::id() : null;
+
+    // ── Application Stats ─────────────────────────────────────────────────
+    $appStats = [
+        'total'        => StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))->count(),
+        'draft'        => StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))->where('status', 'draft')->count(),
+        'submitted'    => StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))->where('status', 'submitted')->count(),
+        'under_review' => StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))->where('status', 'under_review')->count(),
+        'approved'     => StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))->where('status', 'approved')->count(),
+        'rejected'     => StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))->where('status', 'rejected')->count(),
+        'today'        => StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))->whereDate('created_at', today())->count(),
+        'this_week'    => StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))
+                                ->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])
+                                ->count(),
+        'this_month'   => StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))
+                                ->whereMonth('created_at', now()->month)
+                                ->whereYear('created_at', now()->year)
+                                ->count(),
+    ];
+
+    // ── Applications by Course ────────────────────────────────────────────
+    $byCourse = StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))
+                    ->select('course_id', DB::raw('count(*) as total'))
+                    ->with('course')
+                    ->groupBy('course_id')
+                    ->orderByDesc('total')
+                    ->take(6)
+                    ->get();
+
+    // ── Daily Data ────────────────────────────────────────────────────────
+    $dailyData = [];
+
+    for ($i = 6; $i >= 0; $i--) {
+        $date = now()->subDays($i);
+
+        $dailyData[] = [
+            'label' => $date->format('d M'),
+            'count' => StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))
+                            ->whereDate('created_at', $date->toDateString())
+                            ->count(),
         ];
+    }
 
-        // ── Content Stats ─────────────────────────────────────────────────────
-        $contentStats = [
-            'news_total'      => News::count(),
-            'news_active'     => News::where('status', 'active')->count(),
-            'gallery_total'   => Gallery::count(),
-            'gallery_active'  => Gallery::where('is_active', true)->count(),
-            'students_total'  => User::count(),   // adjust role filter if needed
-        ];
+    // ── Recent Applications ───────────────────────────────────────────────
+    $recentApplications = StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))
+                                ->with('course')
+                                ->latest()
+                                ->take(8)
+                                ->get();
 
-        // ── Applications by Course ────────────────────────────────────────────
-        $byCourse = StudentApplication::select('course_id', DB::raw('count(*) as total'))
-                        ->with('course')
-                        ->groupBy('course_id')
-                        ->orderByDesc('total')
-                        ->take(6)
-                        ->get();
+    // ── Pending Review ────────────────────────────────────────────────────
+    $pendingReview = StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))
+                            ->where('status', 'submitted')
+                            ->with('course')
+                            ->latest()
+                            ->take(5)
+                            ->get();
 
-        // ── Monthly Applications (last 6 months) ──────────────────────────────
-        $monthlyData = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $month = now()->subMonths($i);
-            $monthlyData[] = [
-                'label' => $month->format('M Y'),
-                'count' => StudentApplication::whereYear('created_at', $month->year)
-                                             ->whereMonth('created_at', $month->month)
-                                             ->count(),
-            ];
-        }
+    // ── Gender Breakdown ─────────────────────────────────────────────────
+    $genderBreakdown = StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))
+                        ->select('gender', DB::raw('count(*) as total'))
+                        ->whereNotNull('gender')
+                        ->groupBy('gender')
+                        ->pluck('total', 'gender');
 
+    // ── Community Breakdown ───────────────────────────────────────────────
+    $communityBreakdown = StudentApplication::when($agentId, fn($q) => $q->where('agent_id', $agentId))
+                            ->select('community', DB::raw('count(*) as total'))
+                            ->whereNotNull('community')
+                            ->groupBy('community')
+                            ->orderByDesc('total')
+                            ->take(5)
+                            ->pluck('total', 'community');
 
-
-        // ── Status Distribution (for donut chart) ─────────────────────────────
-        $statusDistribution = [
+            $statusDistribution = [
             ['label' => 'Draft',        'count' => $appStats['draft'],        'color' => '#6c757d'],
             ['label' => 'Submitted',    'count' => $appStats['submitted'],    'color' => '#0dcaf0'],
             ['label' => 'Under Review', 'count' => $appStats['under_review'], 'color' => '#ffc107'],
@@ -258,48 +418,29 @@ class DashboardController extends Controller
             ['label' => 'Rejected',     'count' => $appStats['rejected'],     'color' => '#dc3545'],
         ];
 
-        // ── Recent Applications ───────────────────────────────────────────────
-        $recentApplications = StudentApplication::with(['course'])
-                                  ->latest()
-                                  ->take(8)
-                                  ->get();
+    // ── Content Stats (no change) ─────────────────────────────────────────
+    $contentStats = [
+        'news_total'      => News::count(),
+        'news_active'     => News::where('status', 'active')->count(),
+        'gallery_total'   => Gallery::count(),
+        'gallery_active'  => Gallery::where('is_active', true)->count(),
+        'students_total'  => User::count(),
+    ];
 
-        // ── Recent News ───────────────────────────────────────────────────────
-        $recentNews = News::latest()->take(5)->get();
+    $recentNews = News::latest()->take(5)->get();
 
-        // ── Applications needing action ───────────────────────────────────────
-        $pendingReview = StudentApplication::where('status', 'submitted')
-                             ->with(['course'])
-                             ->latest()
-                             ->take(5)
-                             ->get();
-
-        // ── Gender breakdown ──────────────────────────────────────────────────
-        $genderBreakdown = StudentApplication::select('gender', DB::raw('count(*) as total'))
-                               ->whereNotNull('gender')
-                               ->groupBy('gender')
-                               ->pluck('total', 'gender');
-
-        // ── Community breakdown ───────────────────────────────────────────────
-        $communityBreakdown = StudentApplication::select('community', DB::raw('count(*) as total'))
-                                  ->whereNotNull('community')
-                                  ->groupBy('community')
-                                  ->orderByDesc('total')
-                                  ->take(5)
-                                  ->pluck('total', 'community');
-
-        return view('pages.dashboard.admin-dashboard', compact(
-            'appStats',
-            'contentStats',
-            'byCourse',
-            'monthlyData',
-            'statusDistribution',
-            'recentApplications',
-            'recentNews',
-            'pendingReview',
-            'genderBreakdown',
-            'communityBreakdown'
-        ));
-    }
+    return view('pages.dashboard.admin-dashboard', compact(
+        'appStats',
+        'contentStats',
+        'byCourse',
+        'dailyData',
+        'statusDistribution',
+        'recentApplications',
+        'recentNews',
+        'pendingReview',
+        'genderBreakdown',
+        'communityBreakdown'
+    ));
+}
 
 }

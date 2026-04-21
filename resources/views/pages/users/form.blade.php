@@ -91,6 +91,7 @@
             </div>
 
             {{-- ── Password Card ──────────────────────────────── --}}
+            @if($roleName == 'super admin' || $roleName == 'super-admin' || $roleName == 'staff')
             <div class="card shadow-sm">
                 <div class="card-header bg-white py-3">
                     <h6 class="mb-0 fw-semibold">
@@ -164,6 +165,7 @@
                     </div>
                 </div>
             </div>
+            @endif
         </div>
 
         {{-- ── RIGHT: Role & Actions ───────────────────────────── --}}
@@ -178,26 +180,34 @@
                 </div>
                 <div class="card-body">
                     <div class="mb-0">
-                        <label class="form-label fw-semibold">Assign Role</label>
+                        <label class="form-label fw-semibold">Assign Role </label>
+
                         <select name="role"
                                 class="form-select @error('role') is-invalid @enderror">
                             <option value="">— No Role —</option>
                             @foreach($roles as $role)
-                            @php
-                                $rc = ['super-admin'=>'danger','admin'=>'primary','staff'=>'info','student'=>'success'][$role->name] ?? 'secondary';
-                            @endphp
-                                <option value="{{ $role->name }}"
-                                    {{ old('role', $currentRole ?? '') === $role->name ? 'selected' : '' }}>
-                                    {{ ucfirst($role->name) }}
-                                </option>
-                            @endforeach
+
+    @if($roleName == 'agent')
+        @if($role->name == 'student')
+            <option value="{{ $role->name }}" selected>
+                {{ ucfirst($role->name) }}
+            </option>
+        @endif
+    @else
+        <option value="{{ $role->name }}"
+            {{ old('role', $currentRole ?? '') === $role->name ? 'selected' : '' }}>
+            {{ ucfirst($role->name) }}
+        </option>
+    @endif
+
+@endforeach
                         </select>
                         @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        <div class="form-text">
+                        {{--  <div class="form-text">
                             <a href="{{ route('admin.roles.index') }}" target="_blank">
                                 Manage roles →
                             </a>
-                        </div>
+                        </div>  --}}
                     </div>
                 </div>
             </div>

@@ -31,4 +31,6 @@
     @include('pages.news.form')
 
 </div>
+</div>
+</main>
 @endsection

@@ -201,7 +201,7 @@
                                        {{ in_array($act, ['view','create','edit','delete']) ? 'checked' : '' }}>
                                 <label for="bulk_{{ $act }}"
                                        class="badge border px-3 py-2 cursor-pointer bulk-badge-{{ $act }}"
-                                       style="cursor:pointer; font-size:13px;"
+                                       style="cursor:pointer; font-size:13px;background-color:grey"
                                        data-color="{{ $ac2 }}">
                                     {{ $act }}
                                 </label>

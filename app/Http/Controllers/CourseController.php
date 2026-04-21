@@ -19,7 +19,7 @@ class CourseController extends Controller
     // ── Index ───────────────────────────────────────────────────────────────
     public function index(Request $request): View
     {
-        $courses = Course::withCount(['batches', 'eligibilities', 'fees', 'studyAreas', 'laboratories', 'documents'])
+        $courses = Course::withCount(['batches', 'eligibilities', 'fees', 'studyAreas', 'laboratories', 'documents', 'rulesAndRegulations'])
             ->orderBy('sort_order')
             ->orderBy('name')
             ->paginate(15);
@@ -43,6 +43,11 @@ class CourseController extends Controller
         if ($request->hasFile('ebrochure')) {
             $data['ebrochure_path'] = $request->file('ebrochure')
                 ->store('courses/ebrochures', 'public');
+        }
+
+        if ($request->hasFile('image_path')) {
+            $data['image_path'] = $request->file('image_path')
+                ->store('courses/images', 'public');
         }
 
         $data['slug'] = Str::slug($data['name']);
@@ -81,6 +86,7 @@ class CourseController extends Controller
             'studyAreas',
             'laboratories',
             'documents',
+            'rulesAndRegulations'
         ]);
 
         return view('pages.courses.edit', compact('course'));
@@ -99,6 +105,11 @@ class CourseController extends Controller
             }
             $data['ebrochure_path'] = $request->file('ebrochure')
                 ->store('courses/ebrochures', 'public');
+        }
+
+        if ($request->hasFile('image_path')) {
+            $data['image_path'] = $request->file('image_path')
+                ->store('courses/images', 'public');
         }
 
         $course->update($data);
@@ -121,7 +132,7 @@ class CourseController extends Controller
         $course->delete(); // Soft delete
 
         return redirect()
-            ->route('pages.courses.index')
+            ->route('admin.courses.index')
             ->with('success', 'Course deleted successfully.');
     }
 
@@ -139,11 +150,19 @@ class CourseController extends Controller
     // ── Private: Sync all child relations ────────────────────────────────────
     private function syncRelations(Course $course, array $data): void
     {
+
         // Next Batch
         if (isset($data['batches'])) {
             $course->batches()->delete();
             foreach ($data['batches'] as $batch) {
                 $course->batches()->create($batch);
+            }
+        }
+
+         if (isset($data['rules'])) {
+            $course->rulesAndRegulations()->delete();
+            foreach ($data['rules'] as $rules) {
+                $course->rulesAndRegulations()->create($rules);
             }
         }
 
@@ -191,7 +210,7 @@ class CourseController extends Controller
     public function getCourseDetails()
     {
 
-        $courseCategory = CourseCategory::with(['course', 'course.batches', 'course.eligibilities', 'course.fees', 'course.studyAreas', 'course.laboratories', 'course.documents'])->get();
+        $courseCategory = CourseCategory::with(['course', 'course.batches', 'course.eligibilities', 'course.fees', 'course.studyAreas', 'course.laboratories', 'course.documents', 'course.rulesAndRegulations'])->get();
 
 
         // $courses = Course::with(['batches', 'eligibilities', 'fees', 'studyAreas', 'laboratories', 'documents'])->get();

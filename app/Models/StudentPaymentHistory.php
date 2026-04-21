@@ -13,4 +13,9 @@ class StudentPaymentHistory extends Model
         "document_path",
         "payment_date"
     ];
+
+    public function application()
+    {
+        return $this->belongsTo(StudentApplication::class, 'student_application_id', 'id');
+    }
 }

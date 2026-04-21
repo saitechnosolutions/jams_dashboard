@@ -8,6 +8,7 @@
         5 => ['label' => 'Higher Edu',  'icon' => 'bi-award'],
         6 => ['label' => 'Documents',   'icon' => 'bi-paperclip'],
         7 => ['label' => 'Declaration', 'icon' => 'bi-pen'],
+
     ];
 @endphp
 

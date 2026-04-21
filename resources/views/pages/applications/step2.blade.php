@@ -179,7 +179,7 @@
                 @error('passport_number') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
-            <div class="col-md-6">
+            <div class="col-md-3">
                 <label class="form-label fw-semibold">Do you have INDOS Number? <span class="text-danger">*</span></label>
                 <div class="d-flex gap-4 mt-1">
                     <div class="form-check">
@@ -195,6 +195,26 @@
                                {{ old('has_indos_number', $a?->has_indos_number ?? 0) == 0 ? 'checked' : '' }}
                                onchange="document.getElementById('indos_field').classList.add('d-none')">
                         <label class="form-check-label" for="indos_no">No</label>
+                    </div>
+                </div>
+            </div>
+
+             <div class="col-md-3">
+                <label class="form-label fw-semibold">Medical Standards MET <span class="text-danger">*</span></label>
+                <div class="d-flex gap-4 mt-1">
+                    <div class="form-check">
+                        <input type="radio" name="medical_standard_med" value="1" id="medical_standard_med_yes"
+                               class="form-check-input"
+                               {{ old('medical_standard_med', $a?->medical_standard_med) == 1 ? 'checked' : '' }}
+                               onchange="document.getElementById('medical_standard_med').classList.remove('d-none')">
+                        <label class="form-check-label" for="medical_standard_med">Yes</label>
+                    </div>
+                    <div class="form-check">
+                        <input type="radio" name="medical_standard_med" value="0" id="medical_standard_med"
+                               class="form-check-input"
+                               {{ old('medical_standard_med', $a?->medical_standard_med ?? 0) == 0 ? 'checked' : '' }}
+                               onchange="document.getElementById('indos_field').classList.add('d-none')">
+                        <label class="form-check-label" for="medical_standard_med">No</label>
                     </div>
                 </div>
             </div>

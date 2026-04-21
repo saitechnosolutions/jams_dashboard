@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ApplicationRequest;
+use App\Mail\PaymentReceivedMail;
 use App\Models\Course;
 use App\Models\CourseCategory;
 use App\Models\StudentApplication;
 use App\Models\StudentPaymentHistory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class StudentController extends Controller
@@ -285,31 +288,43 @@ class StudentController extends Controller
     }
 
      public function storePayment(Request $request)
-    {
-
-     $filePath = null;
+{
+    $filePath = null;
 
     if ($request->hasFile('document_attachment')) {
-
         $file = $request->file('document_attachment');
-
-        // create unique file name
         $filename = time().'_'.$file->getClientOriginalName();
-
-        // store file
         $filePath = $file->storeAs('payment_documents', $filename, 'public');
     }
 
-        $payment = new StudentPaymentHistory();
-        $payment->payment_date = $request->payment_date;
-        $payment->student_application_id = $request->application_id;
-        $payment->paid_amount = $request->paid_amount;
-        $payment->paid_date = date("Y-m-d");
-        $payment->document_path = $filePath;
-        $payment->save();
+    $getStudentId = StudentApplication::where('id', $request->application_id)->first();
 
-        return redirect('application/'.$request->application_id)
-            ->with('success', 'Payment Saved Successfully');
+    $payment = new StudentPaymentHistory();
+    $payment->payment_date = $request->payment_date;
+    $payment->student_application_id = $request->application_id;
+    $payment->paid_amount = $request->paid_amount;
+    $payment->paid_date = date("Y-m-d");
+    $payment->document_path = $filePath;
+    $payment->added_by = Auth::user()->id;
+    $payment->student_id = $getStudentId->student_id;
+    $payment->save();
 
+    // ✅ Generate BILL-DD-MM-00001
+    $billNo = 'BILL-' . date('d-m') . '-' . str_pad($payment->id, 5, '0', STR_PAD_LEFT);
+
+    $payment->bill_no = $billNo;
+    $payment->save();
+
+    // 🔥 Get Application
+    $application = StudentApplication::find($request->application_id);
+
+    // 📧 Send Mail
+    if ($application && $application->email) {
+        Mail::to($application->email)
+            ->send(new PaymentReceivedMail($payment, $application));
     }
+
+    return redirect('application/'.$request->application_id)
+        ->with('success', 'Payment Saved Successfully & Mail Sent');
+}
 }

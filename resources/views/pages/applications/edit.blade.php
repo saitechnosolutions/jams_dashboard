@@ -69,7 +69,7 @@
         @csrf @method('PUT')
         <input type="hidden" name="current_step" value="{{ $step }}">
 
-        @includeWhen($step == 1, 'pages.applications.step1', ['courses'=>$courses,'batches'=>$batches ?? null,'app'=>$application])
+        @includeWhen($step == 1, 'pages.applications.step1', ['courses'=>$courses,'batches'=>$batches ?? null,'app'=>$application,  'courseId' => $application->course_id, 'batchid' => $batch?->id, 'batchDetails' => $batch, 'duration' => $duration])
         @includeWhen($step == 2, 'pages.applications.step2', ['app'=>$application])
         @includeWhen($step == 3, 'pages.applications.step3', ['app'=>$application])
         @includeWhen($step == 4, 'pages.applications.step4', ['app'=>$application])
@@ -99,4 +99,54 @@
 </div>
 </div>
 </main>
+@endsection
+
+@section('js')
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" ></script>
+    <script>
+$(document).ready(function () {
+
+    $('#course_id').on('change', function () {
+        let courseId = $(this).val();
+
+        $('#batch_id').html('<option value="">Loading...</option>');
+
+        if (courseId) {
+            $.ajax({
+                url: '/get-batches/' + courseId,
+                type: 'GET',
+                success: function (res) {
+                    console.log(res);
+                    let options = '<option value="">— Select Batch —</option>';
+
+                    if (res.status && res.data.length > 0) {
+
+                        window.batchData = res.data;
+
+                        res.data.forEach(function(batch) {
+                            options += `<option value="${batch.id}">
+                                ${batch.batch_name} (${batch.batch_type})
+                            </option>`;
+                        });
+
+                    } else {
+                        options += `<option value="">No Batch Available</option>`;
+                    }
+
+                    $('#batch_id').html(options);
+                    $("#duration").val(res.duration);
+                }
+            });
+        } else {
+            $('#batch_id').html('<option value="">— Select Batch —</option>');
+        }
+    });
+
+    // 🔥 Trigger on page load
+
+
+});
+
+
+</script>
 @endsection

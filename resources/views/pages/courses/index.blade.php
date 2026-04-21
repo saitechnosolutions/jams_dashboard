@@ -3,6 +3,26 @@
 @section('title', 'Dashboard | Jeyanthinathar Academy of Marine Studies')
 @section('title-sub', 'Dashboard')
 @section('pagetitle', 'Online Registered Students')
+<style>
+    .pagination {
+    margin: 0;
+}
+
+.page-link {
+    padding: 6px 12px;
+}
+
+.card-footer {
+    gap: 10px;
+}
+
+@media (max-width: 768px) {
+    .card-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
 @section('content')
 
     <!-- begin::App -->
@@ -86,8 +106,22 @@
         </div>
     </div>
 
-    <div class="mt-3">
-        {{ $courses->links() }}
+    <div class="mt-0">
+         @if($courses->hasPages())
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center flex-wrap">
+
+    <small class="text-muted">
+        Showing {{ $courses->firstItem() }}–{{ $courses->lastItem() }} of {{ $courses->total() }}
+    </small>
+
+    <div class="d-flex justify-content-end  w-md-auto">
+        {{ $courses->withQueryString()->links('pagination::bootstrap-5') }}
+    </div>
+
+</div>
+        @endif
+
+        {{--  {{ $courses->links() }}  --}}
     </div>
 
 </div>

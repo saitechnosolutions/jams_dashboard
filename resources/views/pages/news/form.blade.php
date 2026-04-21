@@ -63,7 +63,8 @@
                     {{-- Long Description (Quill) --}}
                     <div class="mb-0">
                         <label class="form-label fw-semibold">Long Description</label>
-                        <div id="quillEditor" style="min-height:240px;">{{ old('long_description', $news->long_description ?? '') }}</div>
+                        {{--  <div id="quillEditor" style="min-height:240px;">{{ old('long_description', $news->long_description ?? '') }}</div>  --}}
+                        <div id="quillEditor" style="min-height:240px;">{!! old('long_description', $news->long_description ?? '') !!}</div>
                         <input type="hidden" name="long_description" id="longDescInput">
                         @error('long_description')
                             <div class="text-danger small mt-1">{{ $message }}</div>
